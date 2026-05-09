@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GeoSnap 地圖猜猜樂</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #131929;
+    --card: #1a2235;
+    --border: #2a3a55;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7fff6b;
+    --text: #e8f0fe;
+    --text2: #8899bb;
+    --danger: #ff4757;
+    --gold: #ffd700;
+    --radius: 16px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans TC', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background: radial-gradient(ellipse at 20% 10%, rgba(0,212,255,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 90%, rgba(255,107,53,0.06) 0%, transparent 50%);
+    pointer-events:none; z-index:0;
+  }
+
+/* ===== SCREENS ===== */
+.screen { display:none; position:relative; z-index:1; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; }
+
+/* ===== LANDING ===== */
+#screen-landing {
+align-items:center; justify-content:center;
+padding: 40px 24px;
+gap: 32px;
+}
+.logo-area { text-align:center; }
+.logo-title {
+font-family:‘Bebas Neue’, cursive;
+font-size: clamp(52px, 15vw, 80px);
+letter-spacing: 4px;
+background: linear-gradient(135deg, var(–accent), var(–accent2));
+-webkit-background-clip: text; -webkit-text-fill-color: transparent;
+line-height:1;
+}
+.logo-sub { color: var(–text2); font-size:14px; letter-spacing:3px; margin-top:6px; }
+.globe-icon { font-size:64px; margin-bottom:8px; animation: float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+.landing-btns { display:flex; flex-direction:column; gap:14px; width:100%; max-width:320px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+padding: 16px 24px;
+border-radius: var(–radius);
+border: none; cursor:pointer;
+font-family: ‘Noto Sans TC’, sans-serif;
+font-size:16px; font-weight:700;
+transition: all 0.2s; letter-spacing:1px;
+position:relative; overflow:hidden;
+}
+.btn::after {
+content:’’; position:absolute; inset:0;
+background: rgba(255,255,255,0.1);
+opacity:0; transition:opacity 0.2s;
+}
+.btn:active::after { opacity:1; }
+.btn-primary {
+background: linear-gradient(135deg, var(–accent), #0099cc);
+color: #000; box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+}
+.btn-secondary {
+background: linear-gradient(135deg, var(–accent2), #cc4400);
+color: #fff; box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+}
+.btn-ghost {
+background: transparent;
+color: var(–text2); border: 1px solid var(–border);
+}
+.btn-danger { background: var(–danger); color:#fff; }
+.btn-success {
+background: linear-gradient(135deg, var(–accent3), #44cc00);
+color:#000;
+}
+.btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+/* ===== FORM CARD ===== */
+.form-card {
+background: var(–card);
+border: 1px solid var(–border);
+border-radius: 20px;
+padding: 28px 24px;
+width:100%; max-width:360px;
+}
+.form-title {
+font-family:‘Bebas Neue’;
+font-size:24px; letter-spacing:2px;
+color: var(–accent); margin-bottom:20px;
+}
+.form-group { margin-bottom:16px; }
+.form-group label { display:block; font-size:12px; color:var(–text2); margin-bottom:6px; letter-spacing:1px; }
+.form-group input, .form-group select {
+width:100%; padding:14px 16px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 10px;
+color: var(–text);
+font-family: ‘Noto Sans TC’, sans-serif;
+font-size:15px;
+outline:none; transition: border-color 0.2s;
+-webkit-appearance:none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(–accent); }
+.form-group select option { background: var(–surface); }
+
+/* ===== MODE CARDS ===== */
+.mode-cards { display:flex; gap:12px; margin-bottom:20px; }
+.mode-card {
+flex:1; padding:16px 12px; border-radius:14px;
+border: 2px solid var(–border);
+cursor:pointer; text-align:center; transition:all 0.2s;
+background: var(–surface);
+}
+.mode-card.selected { border-color: var(–accent); background: rgba(0,212,255,0.08); }
+.mode-card .mode-icon { font-size:28px; margin-bottom:8px; }
+.mode-card .mode-name { font-size:13px; font-weight:700; }
+.mode-card .mode-desc { font-size:11px; color:var(–text2); margin-top:4px; }
+
+/* ===== ROOM SCREEN ===== */
+#screen-room { padding:0; }
+.room-header {
+background: var(–surface);
+border-bottom: 1px solid var(–border);
+padding: 16px 20px;
+display:flex; align-items:center; gap:12px;
+}
+.room-info { flex:1; }
+.room-id { font-family:‘Bebas Neue’; font-size:22px; color:var(–accent); letter-spacing:2px; }
+.room-meta { font-size:12px; color:var(–text2); }
+.player-count-badge {
+background: rgba(0,212,255,0.15); border:1px solid var(–accent);
+padding:6px 12px; border-radius:20px; font-size:12px; color:var(–accent);
+white-space:nowrap;
+}
+
+.room-body { flex:1; padding:20px; overflow-y:auto; }
+.section-title {
+font-size:11px; letter-spacing:2px; color:var(–text2);
+text-transform:uppercase; margin-bottom:12px;
+}
+.player-list { display:flex; flex-direction:column; gap:8px; margin-bottom:24px; }
+.player-item {
+background: var(–surface); border:1px solid var(–border);
+border-radius:12px; padding:12px 16px;
+display:flex; align-items:center; gap:12px;
+}
+.player-avatar {
+width:36px; height:36px; border-radius:50%;
+display:flex; align-items:center; justify-content:center;
+font-size:16px; font-weight:700; flex-shrink:0;
+}
+.player-name { flex:1; font-size:14px; font-weight:600; }
+.player-score { font-family:‘Bebas Neue’; font-size:20px; color:var(–gold); }
+.host-badge {
+font-size:10px; background:rgba(255,215,0,0.15);
+border:1px solid var(–gold); color:var(–gold);
+padding:2px 8px; border-radius:20px;
+}
+
+.room-footer {
+padding:16px 20px;
+border-top:1px solid var(–border);
+background: var(–surface);
+}
+
+/* ===== GAME SCREEN ===== */
+#screen-game { padding:0; background:var(–bg); }
+.game-header {
+padding:12px 16px;
+background:var(–surface);
+border-bottom:1px solid var(–border);
+display:flex; align-items:center; gap:12px;
+}
+.game-round { font-family:‘Bebas Neue’; font-size:20px; color:var(–accent2); }
+.game-mode-tag {
+font-size:11px; padding:3px 10px;
+border-radius:20px; background:rgba(255,107,53,0.15);
+border:1px solid var(–accent2); color:var(–accent2);
+}
+.timer-wrap { margin-left:auto; display:flex; align-items:center; gap:8px; }
+.timer-num {
+font-family:‘Bebas Neue’; font-size:32px;
+color:var(–text); transition: all 0.3s;
+}
+.timer-num.urgent { color:var(–danger); animation: pulse 0.5s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+.game-body { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+/* Photo area */
+.photo-area {
+position:relative;
+flex-shrink:0;
+height: 35vh;
+background: #000;
+overflow:hidden;
+}
+.photo-area img {
+width:100%; height:100%; object-fit:cover;
+}
+.photo-loading {
+display:flex; align-items:center; justify-content:center;
+height:100%; flex-direction:column; gap:12px; color:var(–text2);
+}
+.spinner {
+width:40px; height:40px; border:3px solid var(–border);
+border-top-color:var(–accent); border-radius:50%;
+animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+.photo-uploader-label {
+position:absolute; top:8px; left:8px;
+background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+padding:4px 10px; border-radius:20px; font-size:12px;
+}
+
+/* Upload area */
+.upload-area {
+flex:1; display:flex; flex-direction:column;
+align-items:center; justify-content:center;
+gap:16px; padding:20px; text-align:center;
+}
+.upload-icon { font-size:48px; }
+.upload-text { font-size:16px; font-weight:700; }
+.upload-sub { font-size:13px; color:var(–text2); }
+.upload-input { display:none; }
+
+/* Map area */
+.map-wrap { position:relative; flex:1; overflow:hidden; }
+#map-container {
+width:100%; height:100%;
+background: #1a3040;
+position:relative; overflow:hidden; cursor:crosshair;
+}
+.map-svg { width:100%; height:100%; }
+.map-pin {
+position:absolute; transform:translate(-50%,-100%);
+font-size:28px; filter:drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+pointer-events:none; z-index:10;
+animation: pinDrop 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes pinDrop { from{transform:translate(-50%,-200%) scale(0.5)} to{transform:translate(-50%,-100%) scale(1)} }
+.map-other-pin {
+position:absolute; transform:translate(-50%,-100%);
+font-size:20px; pointer-events:none; z-index:9;
+opacity:0.7;
+}
+.confirm-btn-wrap {
+position:absolute; bottom:12px; right:12px; z-index:20;
+}
+
+/* Waiting overlay */
+.waiting-overlay {
+position:absolute; inset:0;
+background:rgba(10,14,26,0.92); backdrop-filter:blur(4px);
+display:flex; flex-direction:column;
+align-items:center; justify-content:center;
+gap:16px; z-index:30;
+}
+.waiting-text { font-size:16px; color:var(–text2); text-align:center; }
+
+/* ===== RESULT SCREEN ===== */
+#screen-result { padding:0; }
+.result-header {
+padding:20px; background:var(–surface);
+border-bottom:1px solid var(–border); text-align:center;
+}
+.result-title { font-family:‘Bebas Neue’; font-size:36px; letter-spacing:3px; }
+.result-round { font-size:13px; color:var(–text2); margin-top:4px; }
+
+.result-photo {
+height:200px; overflow:hidden; position:relative;
+}
+.result-photo img { width:100%; height:100%; object-fit:cover; }
+.result-actual-loc {
+position:absolute; bottom:8px; left:8px;
+background:rgba(0,0,0,0.8); backdrop-filter:blur(4px);
+padding:6px 12px; border-radius:20px; font-size:12px;
+display:flex; align-items:center; gap:6px;
+}
+
+.result-map-wrap {
+height:200px; position:relative;
+background: #1a3040; overflow:hidden;
+}
+
+.result-list { padding:16px 20px; flex:1; overflow-y:auto; }
+.result-item {
+display:flex; align-items:center; gap:12px;
+padding:12px 16px; border-radius:12px;
+background:var(–surface); border:1px solid var(–border);
+margin-bottom:8px; transition:all 0.3s;
+}
+.result-item.winner { border-color:var(–gold); background:rgba(255,215,0,0.08); }
+.result-rank { font-family:‘Bebas Neue’; font-size:24px; color:var(–text2); width:28px; }
+.result-rank.gold { color:var(–gold); }
+.result-player { flex:1; }
+.result-player-name { font-size:14px; font-weight:700; }
+.result-distance { font-size:12px; color:var(–text2); margin-top:2px; }
+.result-pts {
+font-family:‘Bebas Neue’; font-size:22px;
+color:var(–accent3);
+}
+
+.result-footer { padding:16px 20px; border-top:1px solid var(–border); }
+
+/* ===== FINAL SCREEN ===== */
+#screen-final {
+align-items:center; justify-content:center;
+padding:30px 20px; gap:24px; text-align:center;
+}
+.final-crown { font-size:64px; animation:float 2s ease-in-out infinite; }
+.final-title { font-family:‘Bebas Neue’; font-size:48px; letter-spacing:4px; color:var(–gold); }
+.final-winner { font-size:24px; font-weight:900; margin-top:4px; }
+.final-board { width:100%; max-width:360px; }
+.final-item {
+display:flex; align-items:center; gap:12px;
+padding:14px 18px; border-radius:14px;
+background:var(–card); border:1px solid var(–border);
+margin-bottom:10px;
+}
+.final-item:first-child { border-color:var(–gold); background:rgba(255,215,0,0.1); }
+.final-pos { font-family:‘Bebas Neue’; font-size:28px; width:32px; color:var(–text2); }
+.final-pos.p1 { color:var(–gold); }
+.final-pos.p2 { color:#c0c0c0; }
+.final-pos.p3 { color:#cd7f32; }
+.final-name { flex:1; text-align:left; font-size:15px; font-weight:700; }
+.final-score { font-family:‘Bebas Neue’; font-size:28px; color:var(–accent); }
+
+/* ===== TOAST ===== */
+.toast {
+position:fixed; top:20px; left:50%; transform:translateX(-50%);
+background:var(–card); border:1px solid var(–border);
+border-radius:12px; padding:12px 20px; z-index:1000;
+font-size:14px; text-align:center;
+box-shadow:0 8px 32px rgba(0,0,0,0.5);
+animation:toastIn 0.3s ease; max-width:280px;
+}
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(-10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+/* ===== OVERLAY ===== */
+.overlay {
+position:fixed; inset:0; z-index:500;
+background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+display:flex; align-items:flex-end; justify-content:center;
+}
+.sheet {
+background:var(–card); border-radius:24px 24px 0 0;
+padding:28px 24px 40px; width:100%; max-width:480px;
+border-top:1px solid var(–border);
+}
+.sheet-title { font-family:‘Bebas Neue’; font-size:28px; color:var(–accent); margin-bottom:20px; }
+
+/* ===== LOCATION PICKER ===== */
+.loc-picker-wrap {
+background:var(–surface); border-radius:12px;
+padding:12px; margin-bottom:16px; text-align:center;
+color:var(–text2); font-size:13px; position:relative;
+}
+#loc-picker-map {
+width:100%; height:200px; border-radius:10px;
+background:#1a3040; overflow:hidden; position:relative;
+cursor:crosshair; margin-bottom:10px;
+}
+.loc-coords { font-size:12px; color:var(–accent); margin-top:6px; font-family:monospace; }
+
+/* scrollbar */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(–border); border-radius:2px; }
+
+.divider { height:1px; background:var(–border); margin:16px 0; }
+.flex-row { display:flex; gap:10px; }
+.flex-row .btn { flex:1; }
+
+.info-row {
+display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;
+}
+.info-chip {
+padding:6px 12px; border-radius:20px; font-size:12px;
+background:var(–surface); border:1px solid var(–border); color:var(–text2);
+}
+.info-chip span { color:var(–text); font-weight:700; margin-left:4px; }
+
+.waiting-players { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+.waiting-player-dot {
+width:10px; height:10px; border-radius:50%;
+background:var(–border);
+}
+.waiting-player-dot.ready { background:var(–accent3); }
+
+</style>
+</head>
+<body>
+
+<!-- ===== LANDING ===== -->
+
+<div id="screen-landing" class="screen active">
+  <div class="logo-area">
+    <div class="globe-icon">🌍</div>
+    <div class="logo-title">GeoSnap</div>
+    <div class="logo-sub">地圖猜猜樂</div>
+  </div>
+  <div class="landing-btns">
+    <button class="btn btn-primary" onclick="showCreateRoom()">🏠 建立房間</button>
+    <button class="btn btn-secondary" onclick="showJoinRoom()">🚪 加入房間</button>
+  </div>
+</div>
+
+<!-- ===== ROOM LOBBY ===== -->
+
+<div id="screen-room" class="screen">
+  <div class="room-header">
+    <div class="room-info">
+      <div class="room-id" id="room-id-display">ROOM #----</div>
+      <div class="room-meta" id="room-meta-display">等待玩家加入...</div>
+    </div>
+    <div class="player-count-badge" id="room-player-count">👥 1人</div>
+  </div>
+  <div class="room-body">
+    <div class="info-row" id="room-info-chips"></div>
+    <div class="section-title">玩家列表</div>
+    <div class="player-list" id="player-list"></div>
+    <div id="host-controls" style="display:none">
+      <div class="divider"></div>
+      <div class="section-title">房主設定</div>
+      <div class="mode-cards">
+        <div class="mode-card selected" id="mode-friends-card" onclick="selectMode('friends')">
+          <div class="mode-icon">📸</div>
+          <div class="mode-name">朋友模式</div>
+          <div class="mode-desc">上傳自己的照片</div>
+        </div>
+        <div class="mode-card" id="mode-random-card" onclick="selectMode('random')">
+          <div class="mode-icon">🌐</div>
+          <div class="mode-name">隨機模式</div>
+          <div class="mode-desc">隨機世界圖片</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>目標分數（達到後遊戲結束）</label>
+        <select id="target-score-select">
+          <option value="5">5 分</option>
+          <option value="10">10 分</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="room-footer">
+    <div class="flex-row">
+      <button class="btn btn-ghost" onclick="leaveRoom()">離開</button>
+      <button class="btn btn-success" id="start-btn" style="display:none" onclick="startGame()">🎮 開始遊戲</button>
+      <div id="waiting-start-msg" style="flex:1;text-align:center;color:var(--text2);font-size:13px;display:flex;align-items:center;justify-content:center;">等待房主開始...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME ===== -->
+
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div class="game-round" id="game-round-label">第 1 題</div>
+    <div class="game-mode-tag" id="game-mode-tag">朋友模式</div>
+    <div class="timer-wrap">
+      <span style="font-size:12px;color:var(--text2)">⏱</span>
+      <div class="timer-num" id="timer-display">60</div>
+    </div>
+  </div>
+  <div class="game-body">
+    <!-- Photo -->
+    <div class="photo-area" id="photo-area">
+      <div class="photo-loading" id="photo-loading">
+        <div class="spinner"></div>
+        <div style="font-size:13px;color:var(--text2)">等待照片上傳...</div>
+      </div>
+      <img id="photo-img" style="display:none" src="" alt="">
+      <div class="photo-uploader-label" id="photo-uploader-label" style="display:none"></div>
+    </div>
+
+```
+<!-- Upload area (only for uploader) -->
+<div class="upload-area" id="upload-area" style="display:none">
+  <div class="upload-icon">📷</div>
+  <div class="upload-text">輪到你上傳照片了！</div>
+  <div class="upload-sub">選擇一張有地點資訊的照片</div>
+  <input type="file" id="photo-input" class="upload-input" accept="image/*">
+  <button class="btn btn-primary" onclick="document.getElementById('photo-input').click()">選擇照片</button>
+</div>
+
+<!-- Map -->
+<div class="map-wrap" id="map-wrap" style="display:none">
+  <div id="map-container">
+    <svg class="map-svg" id="world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <div class="waiting-overlay" id="map-waiting" style="display:none">
+    <div class="spinner"></div>
+    <div class="waiting-text" id="map-waiting-text">等待照片上傳中...</div>
+  </div>
+  <div class="confirm-btn-wrap" id="confirm-btn-wrap" style="display:none">
+    <button class="btn btn-primary" onclick="submitGuess()" style="padding:12px 20px;font-size:14px">✓ 確認答案</button>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <div class="result-title" id="result-title">🏆 本回合結果</div>
+    <div class="result-round" id="result-round-label">第 1 題</div>
+  </div>
+  <div class="result-photo" id="result-photo-wrap">
+    <img id="result-photo-img" src="" alt="">
+    <div class="result-actual-loc">
+      <span>📍</span>
+      <span id="result-actual-loc-text">實際位置</span>
+    </div>
+  </div>
+  <div class="result-map-wrap" id="result-map-wrap">
+    <div id="result-map-container" style="width:100%;height:100%;background:#1a3040;position:relative;overflow:hidden;">
+      <svg class="map-svg" id="result-world-svg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+  </div>
+  <div class="result-list" id="result-list"></div>
+  <div class="result-footer">
+    <div id="next-round-area">
+      <button class="btn btn-success" id="next-round-btn" style="width:100%;display:none" onclick="nextRound()">下一題 →</button>
+      <div id="next-round-waiting" style="text-align:center;color:var(--text2);font-size:13px;">等待房主進入下一題...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FINAL ===== -->
+
+<div id="screen-final" class="screen">
+  <div class="final-crown">👑</div>
+  <div>
+    <div class="final-title">遊戲結束！</div>
+    <div class="final-winner" id="final-winner-name"></div>
+  </div>
+  <div class="final-board" id="final-board"></div>
+  <button class="btn btn-primary" style="width:100%;max-width:320px;" onclick="backToHome()">🏠 回首頁</button>
+</div>
+
+<!-- ===== OVERLAYS ===== -->
+
+<!-- Create Room -->
+
+<div class="overlay" id="overlay-create" style="display:none">
+  <div class="sheet">
+    <div class="sheet-title">建立房間</div>
+    <div class="form-group">
+      <label>你的暱稱</label>
+      <input type="text" id="create-nickname" placeholder="輸入暱稱" maxlength="12">
+    </div>
+    <div class="form-group">
+      <label>房間密碼</label>
+      <input type="text" id="create-password" placeholder="設定密碼（讓朋友加入用）" maxlength="20">
+    </div>
+    <div class="flex-row">
+      <button class="btn btn-ghost" onclick="closeOverlay('overlay-create')">取消</button>
+      <button class="btn btn-primary" onclick="createRoom()">建立</button>
+    </div>
+  </div>
+</div>
+
+<!-- Join Room -->
+
+<div class="overlay" id="overlay-join" style="display:none">
+  <div class="sheet">
+    <div class="sheet-title">加入房間</div>
+    <div class="form-group">
+      <label>你的暱稱</label>
+      <input type="text" id="join-nickname" placeholder="輸入暱稱" maxlength="12">
+    </div>
+    <div class="form-group">
+      <label>房間號碼</label>
+      <input type="text" id="join-roomid" placeholder="輸入6位房間號碼" maxlength="6" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>房間密碼</label>
+      <input type="text" id="join-password" placeholder="輸入密碼">
+    </div>
+    <div class="flex-row">
+      <button class="btn btn-ghost" onclick="closeOverlay('overlay-join')">取消</button>
+      <button class="btn btn-primary" onclick="joinRoom()">加入</button>
+    </div>
+  </div>
+</div>
+
+<!-- Location Picker -->
+
+<div class="overlay" id="overlay-location" style="display:none">
+  <div class="sheet">
+    <div class="sheet-title">📍 標記拍攝地點</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">你的照片沒有GPS資訊，請在地圖上點選拍攝地點</div>
+    <div id="loc-picker-map"></div>
+    <div class="loc-coords" id="loc-coords-display">尚未選擇</div>
+    <div style="margin-top:12px;" class="flex-row">
+      <button class="btn btn-ghost" onclick="cancelLocationPick()">取消上傳</button>
+      <button class="btn btn-primary" id="loc-confirm-btn" onclick="confirmLocationPick()" disabled>確認位置</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== FIREBASE CONFIG =====
+const firebaseConfig = {
+  apiKey: "AIzaSyA6qtbhBkOtTGu3qHwe4P--hvmeml-PMyg",
+  authDomain: "geoguess-game-3c934.firebaseapp.com",
+  databaseURL: "https://geoguess-game-3c934-default-rtdb.firebaseio.com",
+  projectId: "geoguess-game-3c934",
+  storageBucket: "geoguess-game-3c934.firebasestorage.app",
+  messagingSenderId: "737815808523",
+  appId: "1:737815808523:web:7ede9c317674b6f81ed50e"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ===== STATE =====
+let state = {
+  myId: null,
+  myName: '',
+  roomId: null,
+  roomRef: null,
+  isHost: false,
+  gameMode: 'friends',
+  targetScore: 5,
+  players: {},
+  currentRound: 0,
+  currentPhoto: null,
+  selectedLat: null,
+  selectedLng: null,
+  timerInterval: null,
+  timeLeft: 60,
+  hasGuessed: false,
+  hasUploaded: false,
+  pendingFile: null,
+  pendingFileData: null,
+  locPickerLat: null,
+  locPickerLng: null,
+  mapReady: false,
+  resultMapReady: false,
+  locPickerMapReady: false,
+  listeners: [],
+  uploaderQueue: [],
+  currentUploaderIndex: 0,
+  randomPhotoPool: [],
+  answeredCount: 0,
+};
+
+// ===== WORLD MAP DATA =====
+// Simplified world map path data
+const worldMapCountries = [
+  // Format: [id, name, pathD]
+  // We'll draw a simplified world map using rectangles and shapes
+];
+
+// ===== UNSPLASH & RANDOM LOCATIONS =====
+const UNSPLASH_KEY = 'client_id=oE7LclnJj6wfqdSSiMaHDZRvYQGGOEUV2X_TUQvJvEk'; // public demo key - replace if needed
+const randomLocations = [
+  { name: "艾菲爾鐵塔", city: "巴黎", country: "法國", lat: 48.8584, lng: 2.2945, query: "Eiffel Tower Paris" },
+  { name: "大笨鐘", city: "倫敦", country: "英國", lat: 51.5007, lng: -0.1246, query: "Big Ben London" },
+  { name: "自由女神像", city: "紐約", country: "美國", lat: 40.6892, lng: -74.0445, query: "Statue of Liberty New York" },
+  { name: "富士山", city: "靜岡", country: "日本", lat: 35.3606, lng: 138.7278, query: "Mount Fuji Japan" },
+  { name: "悉尼歌劇院", city: "悉尼", country: "澳洲", lat: -33.8568, lng: 151.2153, query: "Sydney Opera House" },
+  { name: "泰姬瑪哈陵", city: "阿格拉", country: "印度", lat: 27.1751, lng: 78.0421, query: "Taj Mahal India" },
+  { name: "科隆鬥牛場", city: "羅馬", country: "義大利", lat: 41.8902, lng: 12.4922, query: "Colosseum Rome" },
+  { name: "長城", city: "北京", country: "中國", lat: 40.4319, lng: 116.5704, query: "Great Wall China" },
+  { name: "馬丘比丘", city: "庫斯科", country: "秘魯", lat: -13.1631, lng: -72.5450, query: "Machu Picchu Peru" },
+  { name: "聖家堂", city: "巴塞隆納", country: "西班牙", lat: 41.4036, lng: 2.1744, query: "Sagrada Familia Barcelona" },
+  { name: "尼亞加拉瀑布", city: "安大略", country: "加拿大", lat: 43.0962, lng: -79.0377, query: "Niagara Falls" },
+  { name: "雅典衛城", city: "雅典", country: "希臘", lat: 37.9715, lng: 23.7267, query: "Acropolis Athens Greece" },
+  { name: "哈利路亞山", city: "張家界", country: "中國", lat: 29.3251, lng: 110.4349, query: "Zhangjiajie Avatar mountains" },
+  { name: "冰島極光", city: "雷克雅維克", country: "冰島", lat: 64.1355, lng: -21.8954, query: "Northern Lights Iceland" },
+  { name: "迪拜哈里發塔", city: "杜拜", country: "阿聯酋", lat: 25.1972, lng: 55.2744, query: "Burj Khalifa Dubai" },
+  { name: "威尼斯水城", city: "威尼斯", country: "義大利", lat: 45.4408, lng: 12.3155, query: "Venice canal Italy" },
+  { name: "巨石陣", city: "威爾特郡", country: "英國", lat: 51.1789, lng: -1.8262, query: "Stonehenge England" },
+  { name: "彩虹山", city: "庫斯科", country: "秘魯", lat: -13.9114, lng: -71.2657, query: "Rainbow Mountain Peru Vinicunca" },
+  { name: "奧勒岡海岸", city: "奧勒岡", country: "美國", lat: 44.8400, lng: -124.0700, query: "Oregon coast Pacific ocean" },
+  { name: "聖托里尼", city: "聖托里尼", country: "希臘", lat: 36.3932, lng: 25.4615, query: "Santorini Greece blue dome" },
+];
+
+// ===== UTILITY =====
+function generateId(len=6) {
+  return Math.random().toString(36).substr(2, len).toUpperCase();
+}
+function generatePlayerId() {
+  return 'p_' + Date.now() + '_' + Math.random().toString(36).substr(2,5);
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+function showToast(msg, duration=3000) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), duration);
+}
+function closeOverlay(id) {
+  document.getElementById(id).style.display = 'none';
+}
+function showOverlay(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+
+// ===== MAP DRAWING =====
+// Simple world map using SVG paths (Robinson-like projection approximation)
+const MAP_W = 1000, MAP_H = 500;
+
+function lngLatToXY(lng, lat) {
+  // Simple equirectangular projection
+  const x = (lng + 180) / 360 * MAP_W;
+  const y = (90 - lat) / 180 * MAP_H;
+  return { x, y };
+}
+
+function xyToLngLat(x, y, containerW, containerH) {
+  const svgX = x / containerW * MAP_W;
+  const svgY = y / containerH * MAP_H;
+  const lng = svgX / MAP_W * 360 - 180;
+  const lat = 90 - svgY / MAP_H * 180;
+  return { lat, lng };
+}
+
+function calcDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2-lat1)*Math.PI/180;
+  const dLng = (lng2-lng1)*Math.PI/180;
+  const a = Math.sin(dLat/2)*Math.sin(dLat/2) +
+    Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*
+    Math.sin(dLng/2)*Math.sin(dLng/2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function formatDistance(km) {
+  if (km < 10) return km.toFixed(1) + ' km';
+  if (km < 1000) return Math.round(km) + ' km';
+  return (km/1000).toFixed(1) + ' 千km';
+}
+
+// Simple world map SVG paths (land masses approximated)
+const WORLD_PATHS = `
+<defs>
+  <linearGradient id="ocean" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" style="stop-color:#0d2137"/>
+    <stop offset="100%" style="stop-color:#1a3a55"/>
+  </linearGradient>
+  <linearGradient id="land" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" style="stop-color:#2d5a3d"/>
+    <stop offset="100%" style="stop-color:#1e4a2d"/>
+  </linearGradient>
+</defs>
+<rect width="1000" height="500" fill="url(#ocean)"/>
+<!-- Simplified continental shapes -->
+<!-- North America -->
+<path d="M120,60 L220,50 L280,80 L290,140 L260,200 L240,260 L200,280 L160,260 L130,220 L100,180 L90,120 Z" fill="url(#land)" opacity="0.9"/>
+<!-- South America -->
+<path d="M200,290 L260,280 L290,320 L280,400 L240,450 L200,440 L170,390 L165,330 Z" fill="url(#land)" opacity="0.9"/>
+<!-- Europe -->
+<path d="M440,50 L520,45 L540,80 L520,120 L480,130 L450,110 L430,80 Z" fill="url(#land)" opacity="0.9"/>
+<!-- Africa -->
+<path d="M450,150 L520,140 L550,170 L560,250 L540,340 L500,390 L460,380 L430,320 L420,240 L430,180 Z" fill="url(#land)" opacity="0.9"/>
+<!-- Asia -->
+<path d="M530,40 L750,35 L820,60 L860,100 L840,160 L780,180 L720,170 L660,190 L600,180 L560,150 L530,110 Z" fill="url(#land)" opacity="0.9"/>
+<!-- South Asia -->
+<path d="M620,180 L680,175 L700,230 L660,270 L620,240 L600,200 Z" fill="url(#land)" opacity="0.9"/>
+<!-- Southeast Asia -->
+<path d="M720,175 L800,170 L820,210 L790,240 L740,230 L710,200 Z" fill="url(#land)" opacity="0.9"/>
+<!-- Australia -->
+<path d="M760,280 L870,270 L900,310 L890,380 L840,410 L770,390 L740,350 L745,300 Z" fill="url(#land)" opacity="0.9"/>
+<!-- Japan -->
+<path d="M830,100 L850,95 L858,115 L845,125 L828,115 Z" fill="url(#land)" opacity="0.9"/>
+<!-- UK -->
+<path d="M443,65 L456,60 L460,80 L450,90 L440,78 Z" fill="url(#land)" opacity="0.9"/>
+<!-- Grid lines -->
+<line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+<line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+`;
+
+function initMap(svgId) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  svg.innerHTML = WORLD_PATHS;
+}
+
+function addPinToMap(svgId, lat, lng, emoji, color, label='') {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const { x, y } = lngLatToXY(lng, lat);
+  const g = document.createElementNS("http://www.w3.org/2000/svg","g");
+  
+  const circle = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  circle.setAttribute("cx", x); circle.setAttribute("cy", y);
+  circle.setAttribute("r", "8"); circle.setAttribute("fill", color);
+  circle.setAttribute("stroke","white"); circle.setAttribute("stroke-width","2");
+  circle.setAttribute("opacity","0.9");
+  
+  const text = document.createElementNS("http://www.w3.org/2000/svg","text");
+  text.setAttribute("x", x+10); text.setAttribute("y", y+4);
+  text.setAttribute("fill","white"); text.setAttribute("font-size","11");
+  text.setAttribute("font-family","Noto Sans TC"); text.setAttribute("font-weight","700");
+  text.textContent = label;
+  
+  // pulse circle
+  const pulse = document.createElementNS("http://www.w3.org/2000/svg","circle");
+  pulse.setAttribute("cx", x); pulse.setAttribute("cy", y);
+  pulse.setAttribute("r", "8"); pulse.setAttribute("fill", "none");
+  pulse.setAttribute("stroke", color); pulse.setAttribute("stroke-width","3");
+  pulse.setAttribute("opacity","0.6");
+  
+  const anim = document.createElementNS("http://www.w3.org/2000/svg","animate");
+  anim.setAttribute("attributeName","r"); anim.setAttribute("values","8;20;8");
+  anim.setAttribute("dur","2s"); anim.setAttribute("repeatCount","indefinite");
+  pulse.appendChild(anim);
+  
+  const animOp = document.createElementNS("http://www.w3.org/2000/svg","animate");
+  animOp.setAttribute("attributeName","opacity"); animOp.setAttribute("values","0.6;0;0.6");
+  animOp.setAttribute("dur","2s"); animOp.setAttribute("repeatCount","indefinite");
+  pulse.appendChild(animOp);
+  
+  g.appendChild(pulse);
+  g.appendChild(circle);
+  g.appendChild(text);
+  svg.appendChild(g);
+}
+
+function drawLineBetweenPins(svgId, lat1, lng1, lat2, lng2, color) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  const p1 = lngLatToXY(lng1, lat1);
+  const p2 = lngLatToXY(lng2, lat2);
+  
+  const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+  line.setAttribute("x1", p1.x); line.setAttribute("y1", p1.y);
+  line.setAttribute("x2", p2.x); line.setAttribute("y2", p2.y);
+  line.setAttribute("stroke", color); line.setAttribute("stroke-width","1.5");
+  line.setAttribute("stroke-dasharray","5,3"); line.setAttribute("opacity","0.7");
+  svg.appendChild(line);
+}
+
+// Map click handler
+function setupMapClick(containerId, svgId, callback) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.addEventListener('click', function(e) {
+    const rect = container.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const { lat, lng } = xyToLngLat(x, y, rect.width, rect.height);
+    callback(lat, lng);
+  });
+}
+
+// ===== OVERLAYS =====
+function showCreateRoom() { showOverlay('overlay-create'); }
+function showJoinRoom() { showOverlay('overlay-join'); }
+
+// ===== MODE SELECTION =====
+function selectMode(mode) {
+  state.gameMode = mode;
+  document.getElementById('mode-friends-card').classList.toggle('selected', mode==='friends');
+  document.getElementById('mode-random-card').classList.toggle('selected', mode==='random');
+  if (state.roomRef) {
+    state.roomRef.update({ gameMode: mode });
+  }
+}
+
+// ===== PLAYER COLORS =====
+const PLAYER_COLORS = ['#00d4ff','#ff6b35','#7fff6b','#ffd700','#ff69b4','#9b59b6','#e74c3c','#1abc9c'];
+function getPlayerColor(index) { return PLAYER_COLORS[index % PLAYER_COLORS.length]; }
+
+// ===== CREATE ROOM =====
+async function createRoom() {
+  const name = document.getElementById('create-nickname').value.trim();
+  const pass = document.getElementById('create-password').value.trim();
+  if (!name) { showToast('請輸入暱稱'); return; }
+  if (!pass) { showToast('請設定密碼'); return; }
+
+  state.myId = generatePlayerId();
+  state.myName = name;
+  state.isHost = true;
+  state.roomId = generateId(6);
+
+  const roomData = {
+    password: pass,
+    hostId: state.myId,
+    gameMode: 'friends',
+    targetScore: 5,
+    status: 'lobby',
+    currentRound: 0,
+    createdAt: Date.now(),
+    players: {
+      [state.myId]: { name, score: 0, color: PLAYER_COLORS[0], joinedAt: Date.now() }
+    }
+  };
+
+  await db.ref('rooms/' + state.roomId).set(roomData);
+  closeOverlay('overlay-create');
+  enterRoom();
+}
+
+// ===== JOIN ROOM =====
+async function joinRoom() {
+  const name = document.getElementById('join-nickname').value.trim();
+  const rid = document.getElementById('join-roomid').value.trim().toUpperCase();
+  const pass = document.getElementById('join-password').value.trim();
+  if (!name || !rid || !pass) { showToast('請填寫所有欄位'); return; }
+
+  const snap = await db.ref('rooms/' + rid).once('value');
+  const room = snap.val();
+  if (!room) { showToast('找不到房間'); return; }
+  if (room.password !== pass) { showToast('密碼錯誤'); return; }
+  if (room.status !== 'lobby') { showToast('遊戲已經開始了'); return; }
+
+  state.myId = generatePlayerId();
+  state.myName = name;
+  state.isHost = false;
+  state.roomId = rid;
+
+  const playerCount = Object.keys(room.players || {}).length;
+  const color = PLAYER_COLORS[playerCount % PLAYER_COLORS.length];
+  await db.ref('rooms/' + rid + '/players/' + state.myId).set({
+    name, score: 0, color, joinedAt: Date.now()
+  });
+
+  closeOverlay('overlay-join');
+  enterRoom();
+}
+
+// ===== ENTER ROOM =====
+function enterRoom() {
+  state.roomRef = db.ref('rooms/' + state.roomId);
+  showScreen('room');
+
+  document.getElementById('room-id-display').textContent = 'ROOM #' + state.roomId;
+  document.getElementById('room-meta-display').textContent = '密碼請告訴朋友';
+
+  if (state.isHost) {
+    document.getElementById('host-controls').style.display = 'block';
+    document.getElementById('start-btn').style.display = 'block';
+    document.getElementById('waiting-start-msg').style.display = 'none';
+  }
+
+  // Listen to room
+  const roomListener = state.roomRef.on('value', snap => {
+    const room = snap.val();
+    if (!room) return;
+    updateLobby(room);
+
+    if (room.status === 'playing' && document.getElementById('screen-room').classList.contains('active')) {
+      state.gameMode = room.gameMode;
+      state.targetScore = room.targetScore;
+      state.currentRound = room.currentRound || 0;
+      enterGame(room);
+    }
+    if (room.status === 'result') {
+      showResult(room);
+    }
+    if (room.status === 'final') {
+      showFinal(room);
+    }
+  });
+  state.listeners.push({ ref: state.roomRef, listener: roomListener, type:'value' });
+}
+
+function updateLobby(room) {
+  const players = room.players || {};
+  const playerArray = Object.entries(players).sort((a,b) => a[1].joinedAt - b[1].joinedAt);
+  
+  document.getElementById('room-player-count').textContent = '👥 ' + playerArray.length + '人';
+  
+  const chips = `
+    <div class="info-chip">模式 <span>${room.gameMode === 'friends' ? '朋友' : '隨機'}</span></div>
+    <div class="info-chip">目標 <span>${room.targetScore || 5}分</span></div>
+    <div class="info-chip">房號 <span>#${state.roomId}</span></div>
+  `;
+  document.getElementById('room-info-chips').innerHTML = chips;
+
+  const list = document.getElementById('player-list');
+  list.innerHTML = playerArray.map(([id, p], i) => `
+    <div class="player-item">
+      <div class="player-avatar" style="background:${p.color}22;color:${p.color}">${p.name[0].toUpperCase()}</div>
+      <div class="player-name">${p.name} ${id === state.myId ? '（你）' : ''}</div>
+      <div class="player-score">${p.score || 0}</div>
+      ${id === room.hostId ? '<span class="host-badge">房主</span>' : ''}
+    </div>
+  `).join('');
+
+  if (state.isHost) {
+    state.gameMode = room.gameMode || 'friends';
+    document.getElementById('mode-friends-card').classList.toggle('selected', state.gameMode==='friends');
+    document.getElementById('mode-random-card').classList.toggle('selected', state.gameMode==='random');
+    document.getElementById('target-score-select').value = room.targetScore || 5;
+  }
+}
+
+function leaveRoom() {
+  if (state.roomRef) {
+    db.ref('rooms/' + state.roomId + '/players/' + state.myId).remove();
+    state.roomRef = null;
+  }
+  clearListeners();
+  clearTimer();
+  showScreen('landing');
+}
+
+// ===== START GAME =====
+async function startGame() {
+  const targetScore = parseInt(document.getElementById('target-score-select').value);
+  state.targetScore = targetScore;
+  state.gameMode = document.getElementById('mode-random-card').classList.contains('selected') ? 'random' : 'friends';
+
+  const room = (await state.roomRef.once('value')).val();
+  const players = room.players || {};
+  const playerIds = Object.keys(players);
+
+  // Build uploader queue for friends mode
+  let uploaderQueue = [...playerIds];
+  shuffleArray(uploaderQueue);
+
+  await state.roomRef.update({
+    status: 'playing',
+    gameMode: state.gameMode,
+    targetScore,
+    currentRound: 1,
+    uploaderQueue,
+    currentUploaderIndex: 0,
+    rounds: null,
+  });
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// ===== ENTER GAME =====
+function enterGame(room) {
+  showScreen('game');
+  state.currentRound = room.currentRound;
+  document.getElementById('game-round-label').textContent = '第 ' + state.currentRound + ' 題';
+  document.getElementById('game-mode-tag').textContent = room.gameMode === 'friends' ? '📸 朋友模式' : '🌐 隨機模式';
+
+  initMap('world-svg');
+  state.selectedLat = null;
+  state.selectedLng = null;
+  state.hasGuessed = false;
+  state.hasUploaded = false;
+
+  // Clear previous pins
+  const extraPins = document.querySelectorAll('.map-pin, .map-other-pin');
+  extraPins.forEach(p => p.remove());
+
+  // Show map
+  document.getElementById('map-wrap').style.display = 'block';
+  document.getElementById('upload-area').style.display = 'none';
+  document.getElementById('photo-area').style.display = 'block';
+  document.getElementById('photo-loading').style.display = 'flex';
+  document.getElementById('photo-img').style.display = 'none';
+  document.getElementById('photo-uploader-label').style.display = 'none';
+  document.getElementById('confirm-btn-wrap').style.display = 'none';
+  document.getElementById('map-waiting').style.display = 'flex';
+
+  // Map click
+  const mapContainer = document.getElementById('map-container');
+  mapContainer.onclick = null;
+  mapContainer.onclick = function(e) {
+    if (!state.currentPhoto || state.hasGuessed) return;
+    const rect = mapContainer.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const { lat, lng } = xyToLngLat(x, y, rect.width, rect.height);
+    
+    state.selectedLat = lat;
+    state.selectedLng = lng;
+    
+    // Re-draw map with pin
+    initMap('world-svg');
+    addPinToMap('world-svg', lat, lng, '📍', '#ff6b35', '你');
+    document.getElementById('confirm-btn-wrap').style.display = 'block';
+  };
+
+  if (room.gameMode === 'random') {
+    // Host loads random photo
+    if (state.isHost) {
+      loadRandomPhoto(room.currentRound);
+    } else {
+      // Wait for photo data
+    }
+  } else {
+    // Friends mode: determine uploader
+    const queue = room.uploaderQueue || [];
+    const idx = room.currentUploaderIndex || 0;
+    const uploaderId = queue[idx % queue.length];
+    
+    if (uploaderId === state.myId) {
+      document.getElementById('photo-area').style.display = 'none';
+      document.getElementById('map-wrap').style.display = 'none';
+      document.getElementById('upload-area').style.display = 'flex';
+      setupPhotoUpload();
+    } else {
+      document.getElementById('map-waiting').style.display = 'flex';
+      document.getElementById('map-waiting-text').textContent = '等待 ' + (room.players[uploaderId]?.name || '玩家') + ' 上傳照片...';
+    }
+  }
+
+  // Listen for round photo
+  const roundRef = db.ref('rooms/' + state.roomId + '/rounds/' + state.currentRound);
+  const roundListener = roundRef.on('value', snap => {
+    const rd = snap.val();
+    if (!rd) return;
+    if (rd.photo) {
+      displayPhoto(rd.photo);
+    }
+    if (rd.guesses) {
+      updateGuessIndicators(rd.guesses);
+    }
+  });
+  state.listeners.push({ ref: roundRef, listener: roundListener, type:'value' });
+}
+
+// ===== RANDOM PHOTO =====
+async function loadRandomPhoto(round) {
+  // Check if already loaded
+  const existing = await db.ref('rooms/' + state.roomId + '/rounds/' + round + '/photo').once('value');
+  if (existing.val()) return;
+
+  const loc = randomLocations[(round - 1) % randomLocations.length];
+  
+  // Try Unsplash
+  try {
+    const res = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(loc.query)}&per_page=5&orientation=landscape&${UNSPLASH_KEY}`);
+    const data = await res.json();
+    
+    let imgUrl = null;
+    if (data.results && data.results.length > 0) {
+      const pick = data.results[Math.floor(Math.random() * Math.min(3, data.results.length))];
+      imgUrl = pick.urls.regular;
+    }
+    
+    if (!imgUrl) throw new Error('No image');
+    
+    await db.ref('rooms/' + state.roomId + '/rounds/' + round).set({
+      photo: {
+        url: imgUrl,
+        lat: loc.lat,
+        lng: loc.lng,
+        locationName: loc.name + '，' + loc.city + '，' + loc.country,
+        uploader: '系統',
+      },
+      startTime: Date.now(),
+      mode: 'random',
+    });
+    
+    startTimer(round);
+  } catch(e) {
+    // Fallback: use a placeholder with known location
+    const placeholderUrl = `https://picsum.photos/seed/${loc.name}/800/500`;
+    await db.ref('rooms/' + state.roomId + '/rounds/' + round).set({
+      photo: {
+        url: placeholderUrl,
+        lat: loc.lat,
+        lng: loc.lng,
+        locationName: loc.name + '，' + loc.city + '，' + loc.country,
+        uploader: '系統',
+      },
+      startTime: Date.now(),
+      mode: 'random',
+    });
+    startTimer(round);
+  }
+}
+
+// ===== DISPLAY PHOTO =====
+function displayPhoto(photo) {
+  state.currentPhoto = photo;
+  document.getElementById('photo-loading').style.display = 'none';
+  document.getElementById('photo-img').src = photo.url;
+  document.getElementById('photo-img').style.display = 'block';
+  document.getElementById('photo-uploader-label').style.display = 'block';
+  document.getElementById('photo-uploader-label').textContent = '📷 ' + (photo.uploader || '');
+  
+  document.getElementById('photo-area').style.display = 'block';
+  document.getElementById('upload-area').style.display = 'none';
+  document.getElementById('map-wrap').style.display = 'block';
+  document.getElementById('map-waiting').style.display = 'none';
+  
+  // Start timer for non-host or after loading
+  if (!state.timerInterval) {
+    startTimer(state.currentRound);
+  }
+}
+
+// ===== TIMER =====
+function startTimer(round) {
+  clearTimer();
+  state.timeLeft = 60;
+  updateTimerDisplay();
+  
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+    if (state.timeLeft <= 0) {
+      clearTimer();
+      if (!state.hasGuessed) {
+        autoSkip();
+      }
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer-display');
+  if (!el) return;
+  el.textContent = state.timeLeft;
+  if (state.timeLeft <= 10) {
+    el.classList.add('urgent');
+  } else {
+    el.classList.remove('urgent');
+  }
+}
+
+function clearTimer() {
+  if (state.timerInterval) {
+    clearInterval(state.timerInterval);
+    state.timerInterval = null;
+  }
+}
+
+function autoSkip() {
+  if (state.hasGuessed) return;
+  state.hasGuessed = true;
+  // Submit with null (skip)
+  db.ref('rooms/' + state.roomId + '/rounds/' + state.currentRound + '/guesses/' + state.myId).set({
+    lat: null, lng: null, name: state.myName, skipped: true
+  });
+  showToast('時間到！已自動跳過本回合');
+  checkAllGuessed();
+}
+
+// ===== SUBMIT GUESS =====
+async function submitGuess() {
+  if (!state.selectedLat || state.hasGuessed) return;
+  state.hasGuessed = true;
+  clearTimer();
+
+  document.getElementById('confirm-btn-wrap').style.display = 'none';
+
+  await db.ref('rooms/' + state.roomId + '/rounds/' + state.currentRound + '/guesses/' + state.myId).set({
+    lat: state.selectedLat,
+    lng: state.selectedLng,
+    name: state.myName,
+    skipped: false,
+    submittedAt: Date.now(),
+  });
+
+  showToast('已送出答案！等待其他玩家...');
+  checkAllGuessed();
+}
+
+function updateGuessIndicators(guesses) {
+  const guessCount = Object.values(guesses).filter(g => g.lat !== null || g.skipped).length;
+  // Could show a small indicator
+}
+
+async function checkAllGuessed() {
+  if (!state.isHost) return;
+  
+  const roomSnap = await state.roomRef.once('value');
+  const room = roomSnap.val();
+  const players = room.players || {};
+  const playerIds = Object.keys(players);
+
+  const roundRef = db.ref('rooms/' + state.roomId + '/rounds/' + state.currentRound);
+  const roundSnap = await roundRef.once('value');
+  const round = roundSnap.val();
+  const guesses = round?.guesses || {};
+  
+  const guessedCount = Object.keys(guesses).length;
+  if (guessedCount >= playerIds.length) {
+    // All guessed, show results
+    setTimeout(() => computeAndShowResult(room, round), 1000);
+  }
+}
+
+// ===== COMPUTE RESULTS =====
+async function computeAndShowResult(room, round) {
+  const photo = round.photo;
+  const guesses = round.guesses || {};
+  const players = room.players || {};
+
+  let results = [];
+  Object.entries(players).forEach(([pid, player]) => {
+    const guess = guesses[pid];
+    if (!guess || guess.skipped || guess.lat === null) {
+      results.push({ pid, name: player.name, color: player.color, distance: Infinity, skipped: true, score: 0 });
+    } else {
+      const dist = calcDistance(photo.lat, photo.lng, guess.lat, guess.lng);
+      results.push({ pid, name: player.name, color: player.color, distance: dist, lat: guess.lat, lng: guess.lng, skipped: false, score: 0 });
+    }
+  });
+
+  results.sort((a,b) => a.distance - b.distance);
+  
+  // Winner gets 1 point
+  const winner = results.find(r => !r.skipped);
+  if (winner) winner.score = 1;
+
+  // Update scores
+  const scoreUpdates = {};
+  results.forEach(r => {
+    if (r.score > 0) {
+      scoreUpdates['players/' + r.pid + '/score'] = (players[r.pid]?.score || 0) + r.score;
+    }
+  });
+
+  await state.roomRef.update({
+    ...scoreUpdates,
+    status: 'result',
+    lastResults: results,
+    'rounds/' + state.currentRound + '/results': results,
+  });
+}
+
+// ===== SHOW RESULT =====
+function showResult(room) {
+  clearTimer();
+  showScreen('result');
+  
+  const results = room.lastResults || [];
+  const round = state.currentRound;
+  
+  document.getElementById('result-round-label').textContent = '第 ' + round + ' 題';
+  
+  const roundData = room.rounds?.[round];
+  const photo = roundData?.photo;
+  
+  if (photo) {
+    document.getElementById('result-photo-img').src = photo.url;
+    document.getElementById('result-actual-loc-text').textContent = photo.locationName || '未知位置';
+  }
+
+  // Draw result map
+  initMap('result-world-svg');
+  if (photo) {
+    addPinToMap('result-world-svg', photo.lat, photo.lng, '⭐', '#ffd700', '答案');
+  }
+  
+  results.forEach((r, i) => {
+    if (!r.skipped && r.lat && photo) {
+      addPinToMap('result-world-svg', r.lat, r.lng, '●', r.color, r.name);
+      drawLineBetweenPins('result-world-svg', r.lat, r.lng, photo.lat, photo.lng, r.color);
+    }
+  });
+
+  // Result list
+  const list = document.getElementById('result-list');
+  list.innerHTML = results.map((r, i) => `
+    <div class="result-item ${i===0 && !r.skipped ? 'winner' : ''}">
+      <div class="result-rank ${i===0 ? 'gold' : ''}">${i===0 ? '🥇' : i===1 ? '🥈' : i===2 ? '🥉' : (i+1)}</div>
+      <div class="player-avatar" style="width:32px;height:32px;border-radius:50%;background:${r.color}22;color:${r.color};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;">${r.name[0]}</div>
+      <div class="result-player">
+        <div class="result-player-name">${r.name} ${r.pid === state.myId ? '（你）' : ''}</div>
+        <div class="result-distance">${r.skipped ? '⏱ 時間到，已跳過' : '距離：' + formatDistance(r.distance)}</div>
+      </div>
+      <div class="result-pts">${r.score > 0 ? '+1' : ''}</div>
+    </div>
+  `).join('');
+
+  if (state.isHost) {
+    document.getElementById('next-round-btn').style.display = 'block';
+    document.getElementById('next-round-waiting').style.display = 'none';
+    
+    // Check if game should end
+    const players = room.players || {};
+    const maxScore = Math.max(...Object.values(players).map(p => p.score || 0));
+    if (maxScore >= (room.targetScore || 5)) {
+      document.getElementById('next-round-btn').textContent = '查看最終結果 🏆';
+      document.getElementById('next-round-btn').onclick = () => endGame();
+    } else {
+      document.getElementById('next-round-btn').textContent = '下一題 →';
+      document.getElementById('next-round-btn').onclick = () => nextRound();
+    }
+  } else {
+    document.getElementById('next-round-btn').style.display = 'none';
+    document.getElementById('next-round-waiting').style.display = 'block';
+  }
+}
+
+// ===== NEXT ROUND =====
+async function nextRound() {
+  const roomSnap = await state.roomRef.once('value');
+  const room = roomSnap.val();
+  
+  const nextRoundNum = state.currentRound + 1;
+  const queue = room.uploaderQueue || [];
+  const nextIdx = (room.currentUploaderIndex || 0) + 1;
+  
+  await state.roomRef.update({
+    status: 'playing',
+    currentRound: nextRoundNum,
+    currentUploaderIndex: nextIdx,
+    lastResults: null,
+  });
+
+  state.currentRound = nextRoundNum;
+}
+
+async function endGame() {
+  await state.roomRef.update({ status: 'final' });
+}
+
+// ===== FINAL SCREEN =====
+function showFinal(room) {
+  clearTimer();
+  showScreen('final');
+  
+  const players = room.players || {};
+  const sorted = Object.entries(players).sort((a,b) => (b[1].score||0) - (a[1].score||0));
+  
+  const winner = sorted[0];
+  document.getElementById('final-winner-name').textContent = '🎉 ' + winner[1].name + ' 獲勝！';
+  
+  const posClasses = ['p1','p2','p3'];
+  const posEmoji = ['👑','🥈','🥉'];
+  
+  document.getElementById('final-board').innerHTML = sorted.map(([id, p], i) => `
+    <div class="final-item">
+      <div class="final-pos ${posClasses[i] || ''}">${posEmoji[i] || (i+1)}</div>
+      <div class="player-avatar" style="width:36px;height:36px;border-radius:50%;background:${p.color}22;color:${p.color};display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;">${p.name[0]}</div>
+      <div class="final-name">${p.name} ${id === state.myId ? '（你）' : ''}</div>
+      <div class="final-score">${p.score || 0}</div>
+    </div>
+  `).join('');
+}
+
+function backToHome() {
+  clearListeners();
+  clearTimer();
+  if (state.roomRef) {
+    db.ref('rooms/' + state.roomId + '/players/' + state.myId).remove();
+    state.roomRef = null;
+  }
+  state = { ...state, myId:null, myName:'', roomId:null, roomRef:null, isHost:false,
+    players:{}, currentRound:0, currentPhoto:null, selectedLat:null, selectedLng:null,
+    timerInterval:null, timeLeft:60, hasGuessed:false, hasUploaded:false };
+  showScreen('landing');
+}
+
+// ===== PHOTO UPLOAD =====
+function setupPhotoUpload() {
+  const input = document.getElementById('photo-input');
+  input.onchange = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    state.pendingFile = file;
+    extractExifAndUpload(file);
+  };
+}
+
+function extractExifAndUpload(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    state.pendingFileData = e.target.result;
+    
+    // Try to extract GPS from EXIF
+    extractGPS(e.target.result, function(lat, lng) {
+      if (lat !== null && lng !== null) {
+        uploadPhoto(state.pendingFileData, lat, lng, null);
+      } else {
+        // No GPS - ask user to mark location
+        showLocationPicker();
+      }
+    });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function extractGPS(arrayBuffer, callback) {
+  try {
+    const view = new DataView(arrayBuffer);
+    
+    // Check JPEG marker
+    if (view.getUint8(0) !== 0xFF || view.getUint8(1) !== 0xD8) {
+      callback(null, null); return;
+    }
+    
+    let offset = 2;
+    while (offset < view.byteLength - 4) {
+      if (view.getUint8(offset) !== 0xFF) break;
+      const marker = view.getUint8(offset + 1);
+      const length = view.getUint16(offset + 2);
+      
+      if (marker === 0xE1) { // APP1 / EXIF
+        const exifData = new DataView(arrayBuffer, offset + 4, length - 2);
+        const exifStr = String.fromCharCode(...new Uint8Array(arrayBuffer, offset + 4, 6));
+        
+        if (exifStr.includes('Exif')) {
+          const gps = parseEXIFGPS(exifData);
+          callback(gps.lat, gps.lng);
+          return;
+        }
+      }
+      offset += 2 + length;
+    }
+    callback(null, null);
+  } catch(e) {
+    callback(null, null);
+  }
+}
+
+function parseEXIFGPS(dataView) {
+  try {
+    // TIFF header offset
+    const tiffOffset = 6;
+    const littleEndian = dataView.getUint16(tiffOffset) === 0x4949;
+    const read16 = (off) => dataView.getUint16(off, littleEndian);
+    const read32 = (off) => dataView.getUint32(off, littleEndian);
+    
+    const ifdOffset = read32(tiffOffset + 4) + tiffOffset;
+    const ifdCount = read16(ifdOffset);
+    
+    let gpsOffset = null;
+    for (let i = 0; i < ifdCount; i++) {
+      const entryOffset = ifdOffset + 2 + i * 12;
+      const tag = read16(entryOffset);
+      if (tag === 0x8825) { // GPS IFD
+        gpsOffset = read32(entryOffset + 8) + tiffOffset;
+        break;
+      }
+    }
+    
+    if (!gpsOffset) return { lat: null, lng: null };
+    
+    const gpsCount = read16(gpsOffset);
+    let latRef='N', lngRef='E', lat=null, lng=null;
+    
+    for (let i = 0; i < gpsCount; i++) {
+      const eOff = gpsOffset + 2 + i * 12;
+      const tag = read16(eOff);
+      
+      if (tag === 1) latRef = String.fromCharCode(dataView.getUint8(eOff + 8));
+      if (tag === 3) lngRef = String.fromCharCode(dataView.getUint8(eOff + 8));
+      if (tag === 2) {
+        const vOff = read32(eOff + 8) + tiffOffset;
+        const d = readRational(dataView, vOff, littleEndian);
+        const m = readRational(dataView, vOff + 8, littleEndian);
+        const s = readRational(dataView, vOff + 16, littleEndian);
+        lat = d + m/60 + s/3600;
+        if (latRef === 'S') lat = -lat;
+      }
+      if (tag === 4) {
+        const vOff = read32(eOff + 8) + tiffOffset;
+        const d = readRational(dataView, vOff, littleEndian);
+        const m = readRational(dataView, vOff + 8, littleEndian);
+        const s = readRational(dataView, vOff + 16, littleEndian);
+        lng = d + m/60 + s/3600;
+        if (lngRef === 'W') lng = -lng;
+      }
+    }
+    return { lat, lng };
+  } catch(e) {
+    return { lat: null, lng: null };
+  }
+}
+
+function readRational(dataView, offset, le) {
+  const num = dataView.getUint32(offset, le);
+  const den = dataView.getUint32(offset + 4, le);
+  return den ? num / den : 0;
+}
+
+async function uploadPhoto(fileData, lat, lng, locationName) {
+  // Convert to base64 for Firebase
+  const base64 = await arrayBufferToBase64(fileData);
+  const imgUrl = 'data:image/jpeg;base64,' + base64;
+  
+  // Reverse geocode (simple approximation using known locations)
+  if (!locationName) {
+    locationName = approxLocationName(lat, lng);
+  }
+  
+  await db.ref('rooms/' + state.roomId + '/rounds/' + state.currentRound).set({
+    photo: {
+      url: imgUrl,
+      lat, lng,
+      locationName,
+      uploader: state.myName,
+    },
+    startTime: Date.now(),
+    mode: 'friends',
+  });
+  
+  state.hasUploaded = true;
+  document.getElementById('upload-area').style.display = 'none';
+  document.getElementById('photo-area').style.display = 'block';
+  document.getElementById('map-wrap').style.display = 'block';
+  
+  // Start timer from host side
+  if (state.isHost) startTimer(state.currentRound);
+  
+  // Watch for all guessed
+  watchAllGuessed();
+}
+
+async function arrayBufferToBase64(buffer) {
+  return new Promise((resolve) => {
+    const blob = new Blob([buffer]);
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result.split(',')[1]);
+    reader.readAsDataURL(blob);
+  });
+}
+
+function approxLocationName(lat, lng) {
+  // Very rough country detection
+  if (lat > 20 && lat < 55 && lng > 70 && lng < 140) return '亞洲';
+  if (lat > 35 && lat < 70 && lng > -10 && lng < 40) return '歐洲';
+  if (lat > 25 && lat < 70 && lng > -130 && lng < -60) return '北美洲';
+  if (lat < 15 && lat > -60 && lng > -80 && lng < -35) return '南美洲';
+  if (lat > -40 && lat < 40 && lng > -20 && lng < 55) return '非洲';
+  if (lat < -10 && lng > 110 && lng < 155) return '澳洲';
+  return `${lat.toFixed(2)}°N, ${lng.toFixed(2)}°E`;
+}
+
+// ===== LOCATION PICKER =====
+function showLocationPicker() {
+  showOverlay('overlay-location');
+  
+  setTimeout(() => {
+    const pickerMap = document.getElementById('loc-picker-map');
+    if (!pickerMap.querySelector('svg')) {
+      pickerMap.innerHTML = '<svg id="loc-picker-svg" width="100%" height="100%" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>';
+      initMap('loc-picker-svg');
+    }
+    
+    state.locPickerLat = null;
+    state.locPickerLng = null;
+    
+    pickerMap.onclick = function(e) {
+      const rect = pickerMap.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const { lat, lng } = xyToLngLat(x, y, rect.width, rect.height);
+      state.locPickerLat = lat;
+      state.locPickerLng = lng;
+      
+      // Redraw
+      initMap('loc-picker-svg');
+      addPinToMap('loc-picker-svg', lat, lng, '📍', '#ff6b35', '');
+      
+      document.getElementById('loc-coords-display').textContent = 
+        `${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
+      document.getElementById('loc-confirm-btn').disabled = false;
+    };
+  }, 100);
+}
+
+function confirmLocationPick() {
+  if (state.locPickerLat === null) return;
+  closeOverlay('overlay-location');
+  uploadPhoto(state.pendingFileData, state.locPickerLat, state.locPickerLng, null);
+}
+
+function cancelLocationPick() {
+  closeOverlay('overlay-location');
+  state.pendingFile = null;
+  state.pendingFileData = null;
+}
+
+// ===== WATCH ALL GUESSED =====
+function watchAllGuessed() {
+  if (!state.isHost) return;
+  const roundRef = db.ref('rooms/' + state.roomId + '/rounds/' + state.currentRound + '/guesses');
+  roundRef.on('value', async snap => {
+    const guesses = snap.val() || {};
+    const roomSnap = await state.roomRef.once('value');
+    const room = roomSnap.val();
+    const players = room.players || {};
+    if (Object.keys(guesses).length >= Object.keys(players).length) {
+      const roundSnap = await db.ref('rooms/' + state.roomId + '/rounds/' + state.currentRound).once('value');
+      computeAndShowResult(room, roundSnap.val());
+    }
+  });
+}
+
+// ===== LISTENERS CLEANUP =====
+function clearListeners() {
+  state.listeners.forEach(({ ref, listener, type }) => {
+    ref.off(type, listener);
+  });
+  state.listeners = [];
+}
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  showScreen('landing');
+  
+  // Ensure room/player cleanup on exit
+  window.addEventListener('beforeunload', () => {
+    if (state.roomId && state.myId) {
+      db.ref('rooms/' + state.roomId + '/players/' + state.myId).remove();
+    }
+  });
+});
+
+// Listen to room status changes when in game
+db.ref('.info/connected').on('value', snap => {
+  if (!snap.val() && state.roomId) {
+    // Reconnected
+  }
+});
+
+// Check round status when game is active
+setInterval(async () => {
+  if (!state.roomId || !state.isHost) return;
+  const gameScreen = document.getElementById('screen-game');
+  if (!gameScreen.classList.contains('active')) return;
+  if (state.hasGuessed) return;
+  if (state.timeLeft > 0) return;
+  // Time expired, trigger result
+  const roomSnap = await state.roomRef.once('value');
+  const room = roomSnap.val();
+  if (room?.status !== 'playing') return;
+  const roundSnap = await db.ref('rooms/' + state.roomId + '/rounds/' + state.currentRound).once('value');
+  const round = roundSnap.val();
+  if (round) computeAndShowResult(room, round);
+}, 3000);
+
+// Listen to game status for non-host (result & final)
+setInterval(async () => {
+  if (!state.roomId || state.isHost) return;
+  if (!document.getElementById('screen-game')?.classList.contains('active') &&
+      !document.getElementById('screen-result')?.classList.contains('active')) return;
+  
+  const roomSnap = await state.roomRef?.once('value');
+  if (!roomSnap) return;
+  const room = roomSnap.val();
+  if (!room) return;
+  
+  if (room.status === 'playing' && room.currentRound !== state.currentRound) {
+    state.currentRound = room.currentRound;
+    enterGame(room);
+  }
+}, 2000);
+
+</script>
+
+</body>
+</html>

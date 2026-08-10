@@ -1,6 +1,3 @@
-
-
-Geosnap3 · HTML
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -68,16 +65,16 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
 .tn.urg{color:var(--red);animation:pu .5s ease-in-out infinite;}
 @keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
 .gbdy{flex:1;display:flex;flex-direction:column;overflow:hidden;}
-.pa{position:relative;flex-shrink:0;height:42vh;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.pa{position:relative;flex-shrink:0;height:40vh;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;}
 .pa img{width:100%;height:100%;object-fit:contain;background:#111;}
 .pld{display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:10px;color:var(--tx2);font-size:13px;}
 .sp{width:36px;height:36px;border:3px solid var(--bdr);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
 .plb{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:4px 10px;border-radius:20px;font-size:11px;}
 .ua{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;}
-.mwp{position:relative;flex:1;overflow:hidden;}
-#mc{width:100%;height:100%;background:#0d2137;position:relative;overflow:hidden;}
-#mc svg{width:100%;height:100%;}
+.mwp{position:relative;flex:1;min-height:200px;overflow:hidden;}
+#mc{width:100%;height:100%;min-height:200px;background:#0d2137;position:relative;overflow:hidden;}
+#mc .leaflet-container{width:100%!important;height:100%!important;}
 .map-tip{background:rgba(0,0,0,0.8)!important;border:none!important;color:white!important;font-size:12px!important;font-weight:700!important;padding:2px 6px!important;}
 .cbw{position:absolute;bottom:10px;right:10px;z-index:20;}
 .wov{position:absolute;inset:0;background:rgba(10,14,26,.88);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30;}
@@ -118,7 +115,7 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
 </style>
 </head>
 <body>
- 
+
 <div id="s0" class="scr on">
   <div class="globe">🌍</div>
   <div><div class="ttl">GEOSNAP</div><div class="sub">地 圖 猜 猜 樂</div></div>
@@ -127,7 +124,7 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
     <button class="btn bs" id="bjn">🚪 加入房間</button>
   </div>
 </div>
- 
+
 <div id="s1" class="scr">
   <div class="rh"><div style="flex:1"><div class="rid" id="rid">ROOM #----</div><div class="rm">把房號和密碼告訴朋友</div></div><div class="bdg" id="rct">👥 1人</div></div>
   <div class="rbdy">
@@ -150,31 +147,46 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
     <div id="wts" style="flex:1;text-align:center;color:var(--tx2);font-size:13px;display:flex;align-items:center;justify-content:center;">等待房主開始...</div>
   </div></div>
 </div>
- 
+
 <div id="s2" class="scr">
   <div class="gh"><div class="gr" id="grnd">第 1 題</div><div class="gt" id="gtg">朋友模式</div><div class="tw"><span style="font-size:11px;color:var(--tx2)">⏱</span><div class="tn" id="td">60</div></div></div>
   <div class="gbdy">
     <div class="pa" id="parea"><div class="pld" id="pld"><div class="sp"></div>等待照片上傳...</div><img id="pimg" style="display:none" src="" alt=""><div class="plb" id="plb" style="display:none"></div></div>
     <div class="ua" id="uarea" style="display:none"><div style="font-size:48px">📷</div><div style="font-size:16px;font-weight:700">輪到你上傳照片！</div><div style="font-size:13px;color:var(--tx2)">選一張有地點資訊的照片</div><input type="file" id="fin" accept="image/*" style="display:none"><button class="btn bp" onclick="document.getElementById('fin').click()">選擇照片</button></div>
-    <div class="mwp" id="mwp" style="display:none"><div id="mc"></div><div class="wov" id="mwov"><div class="sp"></div><div class="wt" id="wovt">等待照片上傳中...</div></div><div class="cbw" id="cbw" style="display:none"><button class="btn bp" onclick="submitGuess()" style="padding:12px 18px;font-size:14px">✓ 確認答案</button></div></div>
+    <div class="mwp" id="mwp" style="display:none">
+      <div id="mc"></div>
+      <div class="wov" id="mwov"><div class="sp"></div><div class="wt" id="wovt">等待照片上傳中...</div></div>
+      <div class="cbw" id="cbw" style="display:none"><button class="btn bp" onclick="submitGuess()" style="padding:12px 18px;font-size:14px">✓ 確認答案</button></div>
+      <!-- Floating upload button - always visible in friends mode -->
+      <div id="float-up" style="display:none;position:absolute;top:10px;right:10px;z-index:25;">
+        <button class="btn bp" onclick="clickUpload()" style="padding:10px 14px;font-size:13px;opacity:0.92">📷 我要出題</button>
+        <input type="file" id="fin2" accept="image/*" style="display:none">
+      </div>
+    </div>
   </div>
 </div>
- 
+
 <div id="s3" class="scr">
   <div class="rsh"><div class="rst">🏆 本回合結果</div><div class="rrn" id="rrn">第 1 題</div></div>
-  <div class="rpw"><img id="rpim" src="" alt="" style="width:100%;height:100%;object-fit:cover"><div class="ral">📍 <span id="rlc">實際位置</span></div></div>
+  <div class="rpw"><img id="rpim" src="" alt="" style="width:100%;height:100%;object-fit:contain;background:#111"><div class="ral">📍 <span id="rlc">實際位置</span></div></div>
   <div class="rmw"><div id="rmc" style="width:100%;height:100%;position:relative;overflow:hidden;"></div></div>
   <div class="rl" id="rl"></div>
-  <div class="rsf"><button class="btn bok" id="nxtb" style="width:100%;display:none">下一題 →</button><div id="nxtw" style="text-align:center;color:var(--tx2);font-size:13px;">等待房主進入下一題...</div></div>
+  <div class="rsf">
+    <button class="btn bok" id="nxtb" style="width:100%;display:none">下一題 →</button>
+    <button class="btn bp" id="upbtn" style="width:100%;display:none" onclick="clickUpload()">📷 我要出題！</button>
+    <input type="file" id="fin3" accept="image/*" style="display:none">
+    <div id="nxtw" style="text-align:center;color:var(--tx2);font-size:13px;padding:8px 0;display:none">等待有人出題...</div>
+    <div id="endwait" style="text-align:center;color:var(--tx2);font-size:13px;padding:8px 0;display:none">等待房主結束遊戲...</div>
+  </div>
 </div>
- 
+
 <div id="s4" class="scr">
   <div class="fc">👑</div>
   <div><div class="ft">遊戲結束！</div><div class="fw" id="fwn"></div></div>
   <div class="fb" id="fbd"></div>
   <button class="btn bp" style="width:100%;max-width:300px" onclick="goHome()">🏠 回首頁</button>
 </div>
- 
+
 <div class="ov" id="ovcr">
   <div class="sht"><div class="stt">建立房間</div>
     <div class="fg"><label>你的暱稱</label><input type="text" id="cn" placeholder="輸入暱稱" maxlength="12"></div>
@@ -182,7 +194,7 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
     <div class="row"><button class="btn bg" onclick="cov('ovcr')">取消</button><button class="btn bp" onclick="createRoom()">建立</button></div>
   </div>
 </div>
- 
+
 <div class="ov" id="ovjn">
   <div class="sht"><div class="stt">加入房間</div>
     <div class="fg"><label>你的暱稱</label><input type="text" id="jn" placeholder="輸入暱稱" maxlength="12"></div>
@@ -191,7 +203,7 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
     <div class="row"><button class="btn bg" onclick="cov('ovjn')">取消</button><button class="btn bp" onclick="joinRoom()">加入</button></div>
   </div>
 </div>
- 
+
 <div class="ov" id="ovlc">
   <div class="sht"><div class="stt">📍 標記拍攝地點</div>
     <div style="font-size:13px;color:var(--tx2);margin-bottom:12px">照片沒有GPS，請點地圖標記拍攝地點</div>
@@ -200,7 +212,7 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
     <div class="row" style="margin-top:12px"><button class="btn bg" onclick="cncloc()">取消</button><button class="btn bp" id="lcb" onclick="cfmloc()" disabled>確認位置</button></div>
   </div>
 </div>
- 
+
 <script>
 // Load Firebase dynamically so it works on any host
 function ld(url,cb){var s=document.createElement('script');s.src=url;s.onload=cb;s.onerror=function(){alert('無法載入Firebase，請確認網路連線後重新整理。');};document.head.appendChild(s);}
@@ -211,44 +223,139 @@ ld('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',function(
     document.getElementById('bcr').onclick=function(){oov('ovcr');};
     document.getElementById('bjn').onclick=function(){oov('ovjn');};
     document.getElementById('fin').onchange=onFile;
+    document.getElementById('fin3').onchange=function(e){
+      var f=e.target.files[0];if(!f)return;
+      document.getElementById('fin3').value='';
+      var rd=new FileReader();
+      rd.onload=function(ev){
+        S.data=ev.target.result;
+        exGPS(ev.target.result,function(la,lo){
+          if(la!==null)doNextFriendsRound(S.data,la,lo,null);
+          else shLocPickFriends();
+        });
+      };
+      rd.readAsArrayBuffer(f);
+    };
   });
 });
- 
+
 var S={id:null,nm:'',rid:null,ref:null,host:false,mode:'friends',ts:5,cur:0,photo:null,lat:null,lng:null,tmr:null,tl:60,done:false,upd:false,data:null,lloc:null,llng:null,ls:[]};
 var CL=['#00d4ff','#ff6b35','#7fff6b','#ffd700','#ff69b4','#9b59b6','#e74c3c','#1abc9c'];
 var LCS=[
-  {n:"艾菲爾鐵塔，巴黎，法國",la:48.8584,lo:2.2945,q:"Eiffel Tower Paris"},
-  {n:"大笨鐘，倫敦，英國",la:51.5007,lo:-0.1246,q:"Big Ben London"},
+  {n:"艾菲爾鐵塔，巴黎，法國",la:48.8584,lo:2.2945,q:"Eiffel Tower Paris night"},
+  {n:"大笨鐘，倫敦，英國",la:51.5007,lo:-0.1246,q:"Big Ben London Westminster"},
   {n:"自由女神像，紐約，美國",la:40.6892,lo:-74.0445,q:"Statue of Liberty New York"},
-  {n:"富士山，日本",la:35.3606,lo:138.7278,q:"Mount Fuji Japan"},
-  {n:"悉尼歌劇院，澳洲",la:-33.8568,lo:151.2153,q:"Sydney Opera House Australia"},
-  {n:"泰姬瑪哈陵，印度",la:27.1751,lo:78.0421,q:"Taj Mahal India"},
-  {n:"鬥獸場，羅馬，義大利",la:41.8902,lo:12.4922,q:"Colosseum Rome"},
-  {n:"長城，北京，中國",la:40.4319,lo:116.5704,q:"Great Wall China"},
-  {n:"馬丘比丘，秘魯",la:-13.1631,lo:-72.545,q:"Machu Picchu Peru"},
-  {n:"聖家堂，巴塞隆納，西班牙",la:41.4036,lo:2.1744,q:"Sagrada Familia Barcelona"},
-  {n:"哈里發塔，杜拜",la:25.1972,lo:55.2744,q:"Burj Khalifa Dubai"},
-  {n:"聖托里尼，希臘",la:36.3932,lo:25.4615,q:"Santorini Greece blue dome"},
-  {n:"尼亞加拉瀑布",la:43.0962,lo:-79.0377,q:"Niagara Falls"},
-  {n:"雅典衛城，希臘",la:37.9715,lo:23.7267,q:"Acropolis Athens Greece"},
-  {n:"冰島極光",la:64.1355,lo:-21.8954,q:"Northern Lights Iceland aurora"},
+  {n:"富士山，日本",la:35.3606,lo:138.7278,q:"Mount Fuji Japan cherry blossom"},
+  {n:"悉尼歌劇院，澳洲",la:-33.8568,lo:151.2153,q:"Sydney Opera House harbour"},
+  {n:"泰姬瑪哈陵，印度",la:27.1751,lo:78.0421,q:"Taj Mahal India marble"},
+  {n:"鬥獸場，羅馬，義大利",la:41.8902,lo:12.4922,q:"Colosseum Rome ancient"},
+  {n:"長城，北京，中國",la:40.4319,lo:116.5704,q:"Great Wall China mountain"},
+  {n:"馬丘比丘，秘魯",la:-13.1631,lo:-72.545,q:"Machu Picchu Peru ruins"},
+  {n:"聖家堂，巴塞隆納，西班牙",la:41.4036,lo:2.1744,q:"Sagrada Familia Barcelona Gaudi"},
+  {n:"哈里發塔，杜拜",la:25.1972,lo:55.2744,q:"Burj Khalifa Dubai skyline"},
+  {n:"聖托里尼，希臘",la:36.3932,lo:25.4615,q:"Santorini Greece white blue dome"},
+  {n:"尼亞加拉瀑布，加拿大",la:43.0962,lo:-79.0377,q:"Niagara Falls waterfall mist"},
+  {n:"雅典衛城，希臘",la:37.9715,lo:23.7267,q:"Acropolis Athens Parthenon"},
+  {n:"冰島極光",la:64.1355,lo:-21.8954,q:"Northern Lights Iceland aurora borealis"},
   {n:"威尼斯，義大利",la:45.4408,lo:12.3155,q:"Venice canal gondola Italy"},
-  {n:"巨石陣，英國",la:51.1789,lo:-1.8262,q:"Stonehenge England"},
+  {n:"巨石陣，英國",la:51.1789,lo:-1.8262,q:"Stonehenge England prehistoric"},
   {n:"彩虹山，秘魯",la:-13.9114,lo:-71.2657,q:"Rainbow Mountain Peru Vinicunca"},
-  {n:"張家界，中國",la:29.3251,lo:110.4349,q:"Zhangjiajie China Avatar mountains"},
-  {n:"吳哥窟，柬埔寨",la:13.4125,lo:103.867,q:"Angkor Wat Cambodia temple"},
+  {n:"張家界，中國",la:29.3251,lo:110.4349,q:"Zhangjiajie China floating mountains"},
+  {n:"吳哥窟，柬埔寨",la:13.4125,lo:103.867,q:"Angkor Wat Cambodia temple sunrise"},
+  {n:"帝國大廈，紐約，美國",la:40.7484,lo:-73.9857,q:"Empire State Building New York"},
+  {n:"布拉格舊城廣場，捷克",la:50.0875,lo:14.4213,q:"Prague Old Town Square astronomical clock"},
+  {n:"聖彼得大教堂，梵蒂岡",la:41.9022,lo:12.4539,q:"St Peter's Basilica Vatican Rome"},
+  {n:"塞倫蓋提，坦尚尼亞",la:-2.3333,lo:34.8333,q:"Serengeti Tanzania wildlife safari"},
+  {n:"佩特拉，約旦",la:30.3285,lo:35.4444,q:"Petra Jordan rose city ancient"},
+  {n:"莫斯科克里姆林宮，俄羅斯",la:55.7520,lo:37.6175,q:"Kremlin Moscow Russia Red Square"},
+  {n:"伊瓜蘇瀑布，巴西",la:-25.6953,lo:-54.4367,q:"Iguazu Falls Brazil Argentina"},
+  {n:"東京塔，日本",la:35.6586,lo:139.7454,q:"Tokyo Tower Japan night city"},
+  {n:"撒哈拉沙漠，摩洛哥",la:31.0000,lo:-4.0000,q:"Sahara Desert Morocco sand dunes camel"},
+  {n:"大峽谷，美國",la:36.1069,lo:-112.1129,q:"Grand Canyon Arizona sunset"},
+  {n:"奧克蘭天空塔，紐西蘭",la:-36.8683,lo:174.7617,q:"Sky Tower Auckland New Zealand"},
+  {n:"清邁古城，泰國",la:18.7884,lo:98.9853,q:"Chiang Mai old city temple Thailand"},
+  {n:"杜拜棕櫚島，阿聯酋",la:25.1124,lo:55.1390,q:"Palm Jumeirah Dubai aerial"},
+  {n:"布達佩斯國會大廈，匈牙利",la:47.5072,lo:19.0458,q:"Budapest Parliament Hungary Danube"},
+  {n:"哈瓦那，古巴",la:23.1136,lo:-82.3666,q:"Havana Cuba vintage cars colorful"},
+  {n:"馬爾地夫水上屋",la:4.1755,lo:73.5093,q:"Maldives overwater bungalow turquoise"},
+  {n:"科羅拉多羚羊峽谷，美國",la:36.8619,lo:-111.3743,q:"Antelope Canyon Arizona slot canyon"},
+  {n:"烏尤尼鹽沼，玻利維亞",la:-20.1338,lo:-67.4891,q:"Uyuni Salt Flat Bolivia mirror reflection"},
+  {n:"龍目島林賈尼火山，印尼",la:-8.3500,lo:116.4667,q:"Mount Rinjani Lombok Indonesia volcano"},
+  {n:"麥加大清真寺，沙烏地阿拉伯",la:21.4225,lo:39.8262,q:"Mecca Masjid al-Haram Grand Mosque"},
+  {n:"開普敦桌山，南非",la:-33.9625,lo:18.4097,q:"Table Mountain Cape Town South Africa"},
+  {n:"愛丁堡城堡，蘇格蘭",la:55.9486,lo:-3.1999,q:"Edinburgh Castle Scotland highland"},
+  {n:"京都伏見稻荷，日本",la:34.9671,lo:135.7727,q:"Fushimi Inari Kyoto Japan torii gates"},
+  {n:"胡志明市，越南",la:10.8231,lo:106.6297,q:"Ho Chi Minh City Vietnam street food"},
+  {n:"雷克雅維克教堂，冰島",la:64.1426,lo:-21.9263,q:"Hallgrimskirkja Reykjavik Iceland church"},
+  {n:"馬拉喀什市集，摩洛哥",la:31.6295,lo:-7.9811,q:"Marrakech medina souk Morocco"},
+  {n:"仙本那，馬來西亞",la:4.0625,lo:118.1964,q:"Semporna Malaysia sea village stilt house"},
+  {n:"科帕卡巴納海灘，巴西",la:-22.9711,lo:-43.1822,q:"Copacabana beach Rio de Janeiro Brazil"},
+  {n:"波羅的海塔林老城，愛沙尼亞",la:59.4370,lo:24.7536,q:"Tallinn old town Estonia medieval"},
+  {n:"帕慕克卡萊石灰岩台地，土耳其",la:37.9137,lo:29.1187,q:"Pamukkale Turkey white travertine terraces"},
+  {n:"哥倫比亞咖啡產區",la:4.5709,lo:-74.2973,q:"Colombia coffee plantation Andes farm"},
+  {n:"挪威峽灣，挪威",la:61.0000,lo:6.5000,q:"Norway fjord dramatic landscape"},
+  {n:"阿姆斯特丹運河，荷蘭",la:52.3676,lo:4.9041,q:"Amsterdam canal Netherlands tulips"},
+  {n:"加拉巴哥群島，厄瓜多",la:-0.9538,lo:-90.9656,q:"Galapagos Islands Ecuador wildlife iguana"},
+  {n:"庫克山，紐西蘭",la:-43.5950,lo:170.1418,q:"Mount Cook New Zealand Southern Alps"},
+  {n:"秦始皇兵馬俑，中國",la:34.3853,lo:109.2733,q:"Terracotta Army China Xian warriors"},
+  {n:"紅廣場，俄羅斯",la:55.7539,lo:37.6208,q:"Red Square Moscow Saint Basil Cathedral"},
+  {n:"聖米歇爾山，法國",la:48.6360,lo:-1.5115,q:"Mont Saint-Michel France island abbey"},
+  {n:"哈隆灣，越南",la:20.9101,lo:107.1839,q:"Ha Long Bay Vietnam limestone karst"},
+  {n:"印加古道，秘魯",la:-13.5170,lo:-71.9785,q:"Inca Trail Peru Andes mountains"},
+  {n:"夏威夷火山，美國",la:19.4194,lo:-155.2885,q:"Hawaii volcano lava ocean"},
+  {n:"迪拜沙漠，阿聯酋",la:24.8607,lo:55.0905,q:"Dubai desert dune buggy sand"},
+  {n:"加勒比海，巴哈馬",la:25.0343,lo:-77.3963,q:"Bahamas crystal clear water beach"},
+  {n:"玻璃教堂，芬蘭",la:69.9000,lo:27.0000,q:"Finland glass igloo aurora northern lights"},
+  {n:"神農架，中國",la:31.7459,lo:110.6779,q:"Shennongjia China forest mist"},
+  {n:"拉薩布達拉宮，西藏",la:29.6577,lo:91.1175,q:"Potala Palace Lhasa Tibet"},
+  {n:"美國黃石公園",la:44.4280,lo:-110.5885,q:"Yellowstone National Park geyser bison"},
+  {n:"南極洲冰山",la:-75.0000,lo:0.0000,q:"Antarctica iceberg penguin polar"},
+  {n:"亞馬遜雨林，巴西",la:-3.4653,lo:-62.2159,q:"Amazon rainforest Brazil river aerial"},
+  {n:"摩洛哥藍色小城舍夫沙萬",la:35.1688,lo:-5.2636,q:"Chefchaouen Morocco blue city"},
+  {n:"緬甸蒲甘寺廟群",la:21.1717,lo:94.8585,q:"Bagan Myanmar pagoda temples balloon"},
+  {n:"烏茲別克撒馬爾罕，",la:39.6542,lo:66.9597,q:"Samarkand Uzbekistan Registan silk road"},
+  {n:"尚比亞維多利亞瀑布",la:-17.9243,lo:25.8572,q:"Victoria Falls Zambia Zimbabwe"},
+  {n:"加拿大班夫國家公園",la:51.4968,lo:-115.9281,q:"Banff National Park Canada lake mountains"},
+  {n:"科西嘉島，法國",la:42.0396,lo:9.0129,q:"Corsica France island turquoise sea"},
+  {n:"多瑙河灣，匈牙利",la:47.7914,lo:18.8613,q:"Danube Bend Hungary Visegras"},
+  {n:"烏干達大猩猩，非洲",la:0.3476,lo:29.6845,q:"mountain gorilla Uganda Rwanda forest"},
+  {n:"印度果阿海灘",la:15.2993,lo:74.1240,q:"Goa India beach palm tree"},
+  {n:"科隆大教堂，德國",la:50.9413,lo:6.9583,q:"Cologne Cathedral Germany Gothic Rhine"},
+  {n:"里斯本特茹河，葡萄牙",la:38.7223,lo:-9.1393,q:"Lisbon Portugal tram yellow hills"},
+  {n:"希臘奧林匹亞遺址",la:37.6379,lo:21.6300,q:"Olympia Greece ancient ruins"},
+  {n:"吐魯番火焰山，中國",la:42.9298,lo:89.5306,q:"Flaming Mountains Turpan Xinjiang China"},
+  {n:"芬蘭千湖風景",la:62.2426,lo:25.7473,q:"Finland lake district thousand lakes summer"},
+  {n:"肯亞馬賽馬拉，非洲",la:-1.5031,lo:35.1438,q:"Masai Mara Kenya lion safari sunset"},
+  {n:"美國優勝美地，加州",la:37.8651,lo:-119.5383,q:"Yosemite Valley California waterfall"},
+  {n:"海地角，巴拿馬",la:9.0820,lo:-79.4677,q:"Panama Canal ship locks"},
+  {n:"墨西哥奇琴伊察",la:20.6843,lo:-88.5678,q:"Chichen Itza Mexico Mayan pyramid"},
+  {n:"黎巴嫩雪松森林",la:34.2496,lo:36.0582,q:"Cedar forest Lebanon mountain snow"},
+  {n:"印尼峇里島梯田",la:-8.3405,lo:115.0920,q:"Bali Indonesia rice terrace Ubud"},
+  {n:"坦尚尼亞吉力馬扎羅山",la:-3.0674,lo:37.3556,q:"Kilimanjaro Tanzania Africa summit snow"},
+  {n:"挪威極光夜",la:69.6496,lo:18.9560,q:"Tromso Norway aurora borealis northern lights"},
+  {n:"土耳其卡帕多西亞熱氣球",la:38.6431,lo:34.8307,q:"Cappadocia Turkey hot air balloon fairy chimney"},
+  {n:"約旦死海",la:31.5590,lo:35.4732,q:"Dead Sea Jordan float salt mineral"},
+  {n:"冰島黑沙灘",la:63.4086,lo:-19.0653,q:"Black sand beach Iceland basalt columns Reynisfjara"},
+  {n:"義大利阿馬爾菲海岸",la:40.6340,lo:14.6027,q:"Amalfi Coast Italy cliffside village"},
+  {n:"中國桂林漓江",la:25.2744,lo:110.2999,q:"Guilin Li River China karst landscape"},
+  {n:"秘魯亞馬遜叢林",la:-4.0000,lo:-73.0000,q:"Amazon jungle Peru river canoe wildlife"},
+  {n:"埃及吉薩金字塔",la:29.9792,lo:31.1342,q:"Giza Pyramids Egypt Sphinx desert"},
+  {n:"斯洛維尼亞布萊德湖",la:46.3683,lo:14.0934,q:"Lake Bled Slovenia island castle"},
 ];
- 
+
+// Shuffle array utility
+function shuffle(a){var arr=a.slice();for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
+
 // MAP - Leaflet based
 var gameMap=null, resultMap=null, locMap=null;
 var gameMarkers=[], resultMarkers=[], locMarker=null;
- 
+
 function initLeaflet(cb){
   if(window.L){cb();return;}
   var css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
   var s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=cb;document.head.appendChild(s);
 }
- 
+
 function mkMap(elId, onClick){
   initLeaflet(function(){
     var el=document.getElementById(elId); if(!el)return null;
@@ -259,7 +366,7 @@ function mkMap(elId, onClick){
     return m;
   });
 }
- 
+
 function im(id){
   // For game map
   if(id==='msv'){
@@ -308,7 +415,7 @@ function im(id){
     });
   }
 }
- 
+
 function pin(sid,la,lo,cl,lb){
   initLeaflet(function(){
     var map=(sid==='msv')?gameMap:(sid==='rmsv')?resultMap:null;
@@ -319,7 +426,7 @@ function pin(sid,la,lo,cl,lb){
     else if(sid==='rmsv')resultMarkers.push(mk);
   });
 }
- 
+
 function ln(sid,la1,lo1,la2,lo2,cl){
   initLeaflet(function(){
     var map=(sid==='rmsv')?resultMap:gameMap;
@@ -327,7 +434,7 @@ function ln(sid,la1,lo1,la2,lo2,cl){
     L.polyline([[la1,lo1],[la2,lo2]],{color:cl,weight:2,dashArray:'6,4',opacity:0.8}).addTo(map);
   });
 }
- 
+
 function fitResultMap(res,photo){
   if(!resultMap||!photo)return;
   setTimeout(function(){
@@ -340,17 +447,17 @@ function fitResultMap(res,photo){
 }
 function dst(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z));}
 function fdst(k){if(k<10)return k.toFixed(1)+' km';if(k<1000)return Math.round(k)+' km';return (k/1000).toFixed(1)+'千km';}
- 
+
 // UI
 function ss(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on');});document.getElementById(id).classList.add('on');}
 function toast(m,d){document.querySelectorAll('.toast').forEach(function(t){t.remove();});var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},d||3000);}
 function oov(id){document.getElementById(id).classList.add('on');}
 function cov(id){document.getElementById(id).classList.remove('on');}
- 
+
 // ROOM
 function gid(n){return Math.random().toString(36).substr(2,n||6).toUpperCase();}
 function gpid(){return 'p'+Date.now()+Math.random().toString(36).substr(2,4);}
- 
+
 async function createRoom(){
   var nm=document.getElementById('cn').value.trim(),pw=document.getElementById('cp').value.trim();
   if(!nm){toast('請輸入暱稱');return;}if(!pw){toast('請設定密碼');return;}
@@ -358,7 +465,7 @@ async function createRoom(){
   await DB.ref('rooms/'+S.rid).set({password:pw,hostId:S.id,gameMode:'friends',targetScore:5,status:'lobby',currentRound:0,createdAt:Date.now(),players:{[S.id]:{name:nm,score:0,color:CL[0],joinedAt:Date.now()}}});
   cov('ovcr');enRoom();
 }
- 
+
 async function joinRoom(){
   var nm=document.getElementById('jn').value.trim(),rid=document.getElementById('jr').value.trim().toUpperCase(),pw=document.getElementById('jp').value.trim();
   if(!nm||!rid||!pw){toast('請填寫所有欄位');return;}
@@ -369,7 +476,7 @@ async function joinRoom(){
   await DB.ref('rooms/'+rid+'/players/'+S.id).set({name:nm,score:0,color:CL[cnt%CL.length],joinedAt:Date.now()});
   cov('ovjn');enRoom();
 }
- 
+
 function enRoom(){
   S.ref=DB.ref('rooms/'+S.rid);
   document.getElementById('rid').textContent='ROOM #'+S.rid;
@@ -385,107 +492,167 @@ function enRoom(){
   S.ls.push({ref:S.ref,l:rl,t:'value'});
   ss('s1');
 }
- 
+
 function updLobby(r){
   var pl=Object.entries(r.players||{}).sort(function(a,b){return a[1].joinedAt-b[1].joinedAt;});
   document.getElementById('rct').textContent='👥 '+pl.length+'人';
   document.getElementById('rch').innerHTML='<div class="chip">模式<span>'+(r.gameMode==='friends'?'朋友':'隨機')+'</span></div><div class="chip">目標<span>'+(r.targetScore||5)+'分</span></div><div class="chip">房號<span>#'+S.rid+'</span></div>';
   document.getElementById('pls').innerHTML=pl.map(function(e,i){var id=e[0],p=e[1];return '<div class="pi"><div class="av" style="background:'+p.color+'22;color:'+p.color+'">'+p.name[0].toUpperCase()+'</div><div class="pn">'+p.name+(id===S.id?' （你）':'')+'</div><div class="ps">'+(p.score||0)+'</div>'+(id===r.hostId?'<span class="hb">房主</span>':'')+'</div>';}).join('');
 }
- 
+
 function selMode(m){
   S.mode=m;document.getElementById('mcf').classList.toggle('sel',m==='friends');document.getElementById('mcr').classList.toggle('sel',m==='random');
   if(S.ref)S.ref.update({gameMode:m});
 }
- 
+
 function leaveRoom(){
   if(S.rid&&S.id)DB.ref('rooms/'+S.rid+'/players/'+S.id).remove();
   clsL();clsT();S.ref=null;ss('s0');
 }
- 
+
 async function startGame(){
   var ts=parseInt(document.getElementById('tsc').value),snap=await S.ref.once('value'),r=snap.val();
   var pids=Object.keys(r.players||{}),q=pids.slice();
   for(var i=q.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=q[i];q[i]=q[j];q[j]=t;}
-  await S.ref.update({status:'playing',gameMode:S.mode,targetScore:ts,currentRound:1,uploaderQueue:q,currentUploaderIndex:0,rounds:null});
+  // Pre-shuffle random location indices for this game session
+  var locIdx=LCS.map(function(_,i){return i;});
+  locIdx=shuffle(locIdx);
+  await S.ref.update({status:'playing',gameMode:S.mode,targetScore:ts,currentRound:1,uploaderQueue:q,currentUploaderIndex:0,rounds:null,locOrder:locIdx});
 }
- 
+
 // GAME
 function enGame(r){
-  ss('s2');S.cur=r.currentRound;S.lat=null;S.lng=null;S.done=false;S.upd=false;
+  ss('s2');S.cur=r.currentRound;S.lat=null;S.lng=null;S.done=false;S.upd=false;S.photo=null;
   document.getElementById('grnd').textContent='第 '+S.cur+' 題';
   document.getElementById('gtg').textContent=r.gameMode==='friends'?'📸 朋友模式':'🌐 隨機模式';
-  im('msv');
   document.getElementById('pld').style.display='flex';document.getElementById('pimg').style.display='none';document.getElementById('plb').style.display='none';
   document.getElementById('parea').style.display='block';document.getElementById('uarea').style.display='none';
   document.getElementById('mwp').style.display='block';document.getElementById('mwov').style.display='flex';document.getElementById('cbw').style.display='none';
-  document.getElementById('mc').onclick=function(e){
-    if(!S.photo||S.done)return;
-    var rect=this.getBoundingClientRect(),pos=p2ll(e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height);
-    S.lat=pos.la;S.lng=pos.lo;im('msv');pin('msv',pos.la,pos.lo,'#ff6b35','你');document.getElementById('cbw').style.display='block';
-  };
-  if(r.gameMode==='random'){if(S.host)ldRnd(r.currentRound);}
-  else{
-    var q=r.uploaderQueue||[],idx=r.currentUploaderIndex||0,uid=q[idx%q.length];
-    if(uid===S.id){document.getElementById('parea').style.display='none';document.getElementById('mwp').style.display='none';document.getElementById('uarea').style.display='flex';}
-    else{document.getElementById('wovt').textContent='等待 '+(r.players[uid]?r.players[uid].name:'玩家')+' 上傳照片...';}
+
+  // Show floating upload button in friends mode (for everyone except current uploader)
+  var floatUp=document.getElementById('float-up');
+  if(r.gameMode==='friends'){
+    floatUp.style.display='block';
+    document.getElementById('fin2').onchange=function(e){
+      var f=e.target.files[0];if(!f)return;
+      document.getElementById('fin2').value='';
+      var rd=new FileReader();
+      rd.onload=function(ev){
+        S.data=ev.target.result;
+        exGPS(ev.target.result,function(la,lo){
+          if(la!==null)doNextFriendsRound(S.data,la,lo,null);
+          else shLocPickFriends();
+        });
+      };
+      rd.readAsArrayBuffer(f);
+    };
+  } else {
+    floatUp.style.display='none';
   }
+
+  // Init map after DOM is visible
+  setTimeout(function(){
+    im('msv');
+    setTimeout(function(){if(gameMap)gameMap.invalidateSize();},300);
+  },100);
+
+  // Check if photo already uploaded for this round (non-host joining mid-round)
+  DB.ref('rooms/'+S.rid+'/rounds/'+S.cur+'/photo').once('value').then(function(snap){
+    if(snap.val())dpPhoto(snap.val());
+  });
+
+  if(r.gameMode==='random'){if(S.host)ldRnd(r.currentRound);}
+
   var rdref=DB.ref('rooms/'+S.rid+'/rounds/'+S.cur);
   var rl=rdref.on('value',function(snap){var rd=snap.val();if(rd&&rd.photo)dpPhoto(rd.photo);});
   S.ls.push({ref:rdref,l:rl,t:'value'});
   wchG();
 }
- 
+
 async function ldRnd(rnd){
   var ex=await DB.ref('rooms/'+S.rid+'/rounds/'+rnd+'/photo').once('value');if(ex.val())return;
-  var loc=LCS[(rnd-1)%LCS.length],url='https://picsum.photos/seed/'+encodeURIComponent(loc.n)+'/800/500';
-  try{var res=await fetch('https://api.unsplash.com/search/photos?query='+encodeURIComponent(loc.q)+'&per_page=3&client_id=oE7LclnJj6wfqdSSiMaHDZRvYQGGOEUV2X_TUQvJvEk');var d=await res.json();if(d.results&&d.results.length>0)url=d.results[0].urls.regular;}catch(e){}
+  // Get shuffled location order from Firebase
+  var roomSnap=await S.ref.once('value'),room=roomSnap.val();
+  var locOrder=room.locOrder||LCS.map(function(_,i){return i;});
+  var locIdx=locOrder[(rnd-1)%locOrder.length];
+  var loc=LCS[locIdx];
+  var url='https://picsum.photos/seed/'+encodeURIComponent(loc.n+rnd)+'/800/500';
+  try{
+    var res=await fetch('https://api.unsplash.com/search/photos?query='+encodeURIComponent(loc.q)+'&per_page=5&orientation=landscape&client_id=oE7LclnJj6wfqdSSiMaHDZRvYQGGOEUV2X_TUQvJvEk');
+    var d=await res.json();
+    if(d.results&&d.results.length>0){
+      var pick=d.results[Math.floor(Math.random()*Math.min(3,d.results.length))];
+      url=pick.urls.regular;
+    }
+  }catch(e){}
   await DB.ref('rooms/'+S.rid+'/rounds/'+rnd).set({photo:{url:url,lat:loc.la,lng:loc.lo,locationName:loc.n,uploader:'系統'},startTime:Date.now(),mode:'random'});
   stT();
 }
- 
+
 function dpPhoto(ph){
-  S.photo=ph;document.getElementById('pld').style.display='none';document.getElementById('pimg').src=ph.url;document.getElementById('pimg').style.display='block';
-  document.getElementById('plb').textContent='📷 '+ph.uploader;document.getElementById('plb').style.display='block';
-  document.getElementById('parea').style.display='block';document.getElementById('uarea').style.display='none';document.getElementById('mwp').style.display='block';document.getElementById('mwov').style.display='none';
+  if(S.photo&&S.photo.url===ph.url)return; // already displayed
+  S.photo=ph;
+  document.getElementById('pld').style.display='none';
+  document.getElementById('pimg').src=ph.url;
+  document.getElementById('pimg').style.display='block';
+  document.getElementById('plb').textContent='📷 '+ph.uploader;
+  document.getElementById('plb').style.display='block';
+  document.getElementById('parea').style.display='block';
+  document.getElementById('uarea').style.display='none';
+  document.getElementById('mwp').style.display='block';
+  document.getElementById('mwov').style.display='none';
+  // Trigger map resize so Leaflet renders correctly
+  setTimeout(function(){if(gameMap)gameMap.invalidateSize();},200);
   if(!S.tmr)stT();
 }
- 
+
 function stT(){clsT();S.tl=60;updT();S.tmr=setInterval(function(){S.tl--;updT();if(S.tl<=0){clsT();if(!S.done)autoSkip();}},1000);}
 function clsT(){if(S.tmr){clearInterval(S.tmr);S.tmr=null;}}
 function updT(){var e=document.getElementById('td');if(!e)return;e.textContent=S.tl;e.classList.toggle('urg',S.tl<=10);}
 function autoSkip(){S.done=true;DB.ref('rooms/'+S.rid+'/rounds/'+S.cur+'/guesses/'+S.id).set({lat:null,lng:null,name:S.nm,skipped:true});toast('時間到！自動跳過本回合');}
- 
+
 async function submitGuess(){
   if(!S.lat||S.done)return;S.done=true;clsT();document.getElementById('cbw').style.display='none';
   await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur+'/guesses/'+S.id).set({lat:S.lat,lng:S.lng,name:S.nm,skipped:false,t:Date.now()});
   toast('已送出答案！等待其他玩家...');
 }
- 
+
 function wchG(){
   if(!S.host)return;
   var gref=DB.ref('rooms/'+S.rid+'/rounds/'+S.cur+'/guesses');
   var gl=gref.on('value',async function(snap){
-    var g=snap.val()||{},rsnap=await S.ref.once('value'),r=rsnap.val();if(!r)return;
-    if(Object.keys(g).length>=Object.keys(r.players||{}).length){
+    var g=snap.val()||{};
+    var rsnap=await S.ref.once('value'),r=rsnap.val();if(!r)return;
+    var pc=Object.keys(r.players||{}).length;
+    var gc=Object.keys(g).length;
+    // Show result immediately when ALL players have answered
+    if(gc>=pc){
       gref.off('value',gl);
+      clearTimer();
       var rdsnap=await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur).once('value');
       calcR(r,rdsnap.val());
     }
   });
   S.ls.push({ref:gref,l:gl,t:'value'});
+  // Timeout fallback: force result after 65s
   setTimeout(async function(){
-    if(S.host&&S.ref){var rsnap=await S.ref.once('value'),r=rsnap.val();if(r&&r.status==='playing'){var rdsnap=await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur).once('value');if(rdsnap.val()&&rdsnap.val().photo)calcR(r,rdsnap.val());}}
+    if(S.host&&S.ref&&document.getElementById('s2').classList.contains('on')){
+      var rsnap=await S.ref.once('value'),r=rsnap.val();
+      if(r&&r.status==='playing'){
+        var rdsnap=await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur).once('value');
+        if(rdsnap.val()&&rdsnap.val().photo)calcR(r,rdsnap.val());
+      }
+    }
   },65000);
 }
- 
+
 function calcScore(distKm){
   // Max 5000 pts at 0km, 0 pts at 5000km+
   if(distKm<=0)return 5000;
   if(distKm>=5000)return 0;
   return Math.round(5000*Math.pow(1-distKm/5000,2));
 }
- 
+
 async function calcR(room,round){
   if(!round||!round.photo)return;
   var ph=round.photo,gs=round.guesses||{},pl=room.players||{};
@@ -501,7 +668,7 @@ async function calcR(room,round){
   });
   await S.ref.update(Object.assign({},upd,{status:'result',lastResults:res,['rounds/'+S.cur+'/results']:res}));
 }
- 
+
 // RESULT
 function shResult(room){
   clsT();ss('s3');
@@ -513,22 +680,108 @@ function shResult(room){
     if(rd&&rd.photo){pin('rmsv',rd.photo.lat,rd.photo.lng,'#ffd700','答案');}
     res.forEach(function(r){if(!r.skipped&&r.lat&&rd&&rd.photo){pin('rmsv',r.lat,r.lng,r.color,r.name);ln('rmsv',r.lat,r.lng,rd.photo.lat,rd.photo.lng,r.color);}});
     if(rd&&rd.photo)fitResultMap(res,rd.photo);
-  },500);
+    setTimeout(function(){if(resultMap)resultMap.invalidateSize();},300);
+  },400);
+
   document.getElementById('rl').innerHTML=res.map(function(r,i){
-    var medal=['🥇','🥈','🥉'][i]||(i+1);
+    var medal=(['🥇','🥈','🥉'][i])||(i+1);
     return '<div class="ri'+(i===0&&!r.skipped?' win':'')+'"><div class="rr'+(i===0?' g':'')+'">'+medal+'</div><div class="av" style="width:30px;height:30px;border-radius:50%;background:'+r.color+'22;color:'+r.color+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900">'+r.name[0]+'</div><div class="rpn"><div class="rpnn">'+r.name+(r.pid===S.id?' （你）':'')+'</div><div class="rpd">'+(r.skipped?'⏱ 時間到，已跳過':'📍 距離：'+fdst(r.distance))+'</div></div><div class="rpt">'+(r.skipped?'':'+'+r.score.toLocaleString())+'</div></div>';
   }).join('');
-  if(S.host){
-    var mx=Math.max.apply(null,Object.values(room.players||{}).map(function(p){return p.score||0;}));
-    document.getElementById('nxtb').style.display='block';document.getElementById('nxtw').style.display='none';
-    if(mx>=(room.targetScore||5)){document.getElementById('nxtb').textContent='查看最終結果 🏆';document.getElementById('nxtb').onclick=endGame;}
-    else{document.getElementById('nxtb').textContent='下一題 →';document.getElementById('nxtb').onclick=nextRound;}
-  }else{document.getElementById('nxtb').style.display='none';document.getElementById('nxtw').style.display='block';}
+
+  // Check if game should end
+  var mx=Math.max.apply(null,Object.values(room.players||{}).map(function(p){return p.score||0;}));
+  var ts=room.targetScore||10000;
+  var isEnd=(ts<=10)?S.cur>=ts:mx>=ts; // if ts<=10 treat as round count
+
+  // Hide all buttons first
+  document.getElementById('nxtb').style.display='none';
+  document.getElementById('upbtn').style.display='none';
+  document.getElementById('nxtw').style.display='none';
+  document.getElementById('endwait').style.display='none';
+
+  if(isEnd){
+    // Game over
+    if(S.host){
+      document.getElementById('nxtb').style.display='block';
+      document.getElementById('nxtb').textContent='查看最終結果 🏆';
+      document.getElementById('nxtb').onclick=endGame;
+    } else {
+      document.getElementById('endwait').style.display='block';
+    }
+  } else if(room.gameMode==='random'){
+    // Random mode: host controls next round
+    if(S.host){
+      document.getElementById('nxtb').style.display='block';
+      document.getElementById('nxtb').textContent='下一題 →';
+      document.getElementById('nxtb').onclick=nextRound;
+    } else {
+      document.getElementById('nxtw').style.display='block';
+      document.getElementById('nxtw').textContent='等待房主進入下一題...';
+    }
+  } else {
+    // Friends mode: anyone can upload next question
+    document.getElementById('upbtn').style.display='block';
+    document.getElementById('upbtn').textContent='📷 我要出題！';
+    if(S.host){
+      // Host also sees end game option
+      document.getElementById('nxtb').style.display='block';
+      document.getElementById('nxtb').textContent='結束遊戲';
+      document.getElementById('nxtb').onclick=endGame;
+    }
+  }
 }
- 
-async function nextRound(){var snap=await S.ref.once('value'),r=snap.val(),nr=S.cur+1,ni=(r.currentUploaderIndex||0)+1;S.cur=nr;await S.ref.update({status:'playing',currentRound:nr,currentUploaderIndex:ni,lastResults:null});}
+
+// Anyone clicks upload - either from result screen or floating button
+function clickUpload(){
+  // Determine which file input to use based on current screen
+  var inp=document.getElementById('s3').classList.contains('on')?
+    document.getElementById('fin3'):
+    document.getElementById('fin2');
+  inp.onchange=function(e){
+    var f=e.target.files[0];if(!f)return;
+    inp.value='';
+    var rd=new FileReader();
+    rd.onload=function(ev){
+      S.data=ev.target.result;
+      exGPS(ev.target.result,function(la,lo){
+        if(la!==null)doNextFriendsRound(S.data,la,lo,null);
+        else shLocPickFriends();
+      });
+    };
+    rd.readAsArrayBuffer(f);
+  };
+  inp.click();
+}
+
+function shLocPickFriends(){
+  // Reuse existing loc picker but call doNextFriendsRound on confirm
+  S._friendsUpload=true;
+  shLocPick();
+}
+
+async function doNextFriendsRound(data,la,lo,locN){
+  // Advance to next round and set this person as uploader
+  var snap=await S.ref.once('value'),r=snap.val();
+  var nr=S.cur+1;
+  S.cur=nr;
+  // Update Firebase: new round, this player is uploader
+  await S.ref.update({status:'playing',currentRound:nr,currentUploader:S.id,lastResults:null});
+  // Upload photo for the new round
+  var b64=await ab64(data),url='data:image/jpeg;base64,'+b64,ln2=locN||aLoc(la,lo);
+  await DB.ref('rooms/'+S.rid+'/rounds/'+nr).set({
+    photo:{url:url,lat:la,lng:lo,locationName:ln2,uploader:S.nm},
+    startTime:Date.now(),mode:'friends'
+  });
+}
+
+async function nextRound(){
+  var snap=await S.ref.once('value'),r=snap.val(),nr=S.cur+1;
+  S.cur=nr;
+  await S.ref.update({status:'playing',currentRound:nr,lastResults:null});
+}
 async function endGame(){await S.ref.update({status:'final'});}
- 
+
+
 function shFinal(room){
   clsT();ss('s4');
   var pl=Object.entries(room.players||{}).sort(function(a,b){return(b[1].score||0)-(a[1].score||0);});
@@ -536,15 +789,15 @@ function shFinal(room){
   var pp=['p1','p2','p3'],pe=['👑','🥈','🥉'];
   document.getElementById('fbd').innerHTML=pl.map(function(e,i){var id=e[0],p=e[1];return '<div class="fi"><div class="fp '+(pp[i]||'')+'">'+( pe[i]||i+1)+'</div><div class="av" style="width:34px;height:34px;border-radius:50%;background:'+p.color+'22;color:'+p.color+';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0">'+p.name[0]+'</div><div class="fn">'+p.name+(id===S.id?' （你）':'')+'</div><div class="fsc">'+(p.score||0)+'</div></div>';}).join('');
 }
- 
+
 function goHome(){clsL();clsT();if(S.rid&&S.id)DB.ref('rooms/'+S.rid+'/players/'+S.id).remove();S={id:null,nm:'',rid:null,ref:null,host:false,mode:'friends',ts:5,cur:0,photo:null,lat:null,lng:null,tmr:null,tl:60,done:false,upd:false,data:null,lloc:null,llng:null,ls:[]};ss('s0');}
- 
+
 // PHOTO
 function onFile(e){
   var f=e.target.files[0];if(!f)return;
   var rd=new FileReader();rd.onload=function(ev){S.data=ev.target.result;exGPS(ev.target.result,function(la,lo){if(la!==null)upPhoto(S.data,la,lo,null);else shLocPick();});};rd.readAsArrayBuffer(f);
 }
- 
+
 function exGPS(buf,cb){
   try{
     var v=new DataView(buf);if(v.getUint8(0)!==0xFF||v.getUint8(1)!==0xD8){cb(null,null);return;}
@@ -553,7 +806,7 @@ function exGPS(buf,cb){
       off+=2+ln;}cb(null,null);
   }catch(e){cb(null,null);}
 }
- 
+
 function pGPS(dv){
   try{
     var le=dv.getUint16(6)===0x4949;
@@ -572,7 +825,7 @@ function pGPS(dv){
   }catch(e){return{la:null,lo:null};}
 }
 function rat(dv,o,le){var n=dv.getUint32(o,le),d=dv.getUint32(o+4,le);return d?n/d:0;}
- 
+
 async function upPhoto(data,la,lo,locN){
   var b64=await ab64(data),url='data:image/jpeg;base64,'+b64,ln=locN||aLoc(la,lo);
   await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur).set({photo:{url:url,lat:la,lng:lo,locationName:ln,uploader:S.nm},startTime:Date.now(),mode:'friends'});
@@ -586,19 +839,27 @@ function aLoc(la,lo){
   if(la>-40&&la<40&&lo>-20&&lo<55)return '非洲';if(la<-10&&lo>110&&lo<155)return '澳洲';
   return la.toFixed(1)+'°, '+lo.toFixed(1)+'°';
 }
- 
+
 // LOC PICKER
 function shLocPick(){
   oov('ovlc');S.lloc=null;S.llng=null;
   setTimeout(function(){im('lpsv');},200);
 }
-function cfmloc(){if(S.lloc===null)return;cov('ovlc');upPhoto(S.data,S.lloc,S.llng,null);}
+function cfmloc(){
+  if(S.lloc===null)return;
+  cov('ovlc');
+  if(S._friendsUpload){
+    S._friendsUpload=false;
+    doNextFriendsRound(S.data,S.lloc,S.llng,null);
+  } else {
+    upPhoto(S.data,S.lloc,S.llng,null);
+  }
+}
 function cncloc(){cov('ovlc');S.data=null;}
- 
+
 // CLEANUP
 function clsL(){S.ls.forEach(function(x){x.ref.off(x.t,x.l);});S.ls=[];}
 window.addEventListener('beforeunload',function(){if(S.rid&&S.id)DB.ref('rooms/'+S.rid+'/players/'+S.id).remove();});
 </script>
 </body>
 </html>
- 

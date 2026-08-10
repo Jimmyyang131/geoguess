@@ -1,99 +1,516 @@
+
+
+Geosnap3 · HTML
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>GeoSnap 地圖猜猜樂</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <style>
-  :root {
-    --bg: #0a0e1a;
-    --surface: #131929;
-    --card: #1a2235;
-    --border: #2a3a55;
-    --accent: #00d4ff;
-    --accent2: #ff6b35;
-    --accent3: #7fff6b;
-    --text: #e8f0fe;
-    --text2: #8899bb;
-    --danger: #ff4757;
-    --gold: #ffd700;
-    --radius: 16px;
+:root{--bg:#0a0e1a;--sur:#131929;--card:#1a2235;--bdr:#2a3a55;--ac:#00d4ff;--ac2:#ff6b35;--ac3:#7fff6b;--tx:#e8f0fe;--tx2:#8899bb;--red:#ff4757;--gd:#ffd700;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sans-serif;min-height:100vh;overflow-x:hidden;}
+.scr{display:none;flex-direction:column;min-height:100vh;}
+.scr.on{display:flex;}
+#s0{align-items:center;justify-content:center;gap:28px;padding:40px 24px;background:radial-gradient(ellipse at 30% 20%,rgba(0,212,255,0.1),transparent 60%),var(--bg);}
+.globe{font-size:72px;animation:fl 3s ease-in-out infinite;}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.ttl{font-size:52px;font-weight:900;letter-spacing:6px;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.sub{color:var(--tx2);font-size:13px;letter-spacing:4px;}
+.btns{display:flex;flex-direction:column;gap:14px;width:100%;max-width:300px;}
+.btn{padding:15px;border-radius:14px;border:none;cursor:pointer;font-size:16px;font-weight:700;letter-spacing:1px;transition:transform .1s;}
+.btn:active{transform:scale(0.97);}
+.bp{background:linear-gradient(135deg,#00d4ff,#0099cc);color:#000;box-shadow:0 4px 20px rgba(0,212,255,.3);}
+.bs{background:linear-gradient(135deg,#ff6b35,#cc4400);color:#fff;box-shadow:0 4px 20px rgba(255,107,53,.3);}
+.bg{background:transparent;color:var(--tx2);border:1px solid var(--bdr);}
+.bok{background:linear-gradient(135deg,#7fff6b,#44cc00);color:#000;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.ov{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;}
+.ov.on{display:flex;}
+.sht{background:var(--card);border-radius:24px 24px 0 0;padding:28px 24px 48px;width:100%;max-width:480px;border-top:1px solid var(--bdr);}
+.stt{font-size:22px;font-weight:900;color:var(--ac);margin-bottom:20px;letter-spacing:2px;}
+.fg{margin-bottom:14px;}
+.fg label{display:block;font-size:11px;color:var(--tx2);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;}
+.fg input,.fg select{width:100%;padding:13px 15px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;color:var(--tx);font-size:15px;outline:none;-webkit-appearance:none;}
+.fg input:focus,.fg select:focus{border-color:var(--ac);}
+.row{display:flex;gap:10px;}
+.row .btn{flex:1;}
+#s1{padding:0;}
+.rh{background:var(--sur);border-bottom:1px solid var(--bdr);padding:14px 18px;display:flex;align-items:center;gap:12px;}
+.rid{font-size:20px;font-weight:900;color:var(--ac);letter-spacing:3px;}
+.rm{font-size:12px;color:var(--tx2);}
+.bdg{background:rgba(0,212,255,.12);border:1px solid var(--ac);padding:5px 12px;border-radius:20px;font-size:12px;color:var(--ac);white-space:nowrap;}
+.rbdy{flex:1;padding:18px;overflow-y:auto;}
+.sec{font-size:11px;color:var(--tx2);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.pls{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+.pi{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:10px;}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-shrink:0;}
+.pn{flex:1;font-size:14px;font-weight:700;}
+.ps{font-size:22px;font-weight:900;color:var(--gd);}
+.hb{font-size:10px;background:rgba(255,215,0,.12);border:1px solid var(--gd);color:var(--gd);padding:2px 8px;border-radius:20px;}
+.mc{display:flex;gap:10px;margin-bottom:16px;}
+.mcd{flex:1;padding:14px 10px;border-radius:12px;border:2px solid var(--bdr);cursor:pointer;text-align:center;background:var(--sur);transition:all .2s;}
+.mcd.sel{border-color:var(--ac);background:rgba(0,212,255,.07);}
+.mcd .mi{font-size:26px;margin-bottom:6px;}
+.mcd .mn{font-size:13px;font-weight:700;}
+.mcd .md{font-size:11px;color:var(--tx2);margin-top:3px;}
+.rf{padding:14px 18px;border-top:1px solid var(--bdr);background:var(--sur);}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.chip{padding:5px 11px;border-radius:20px;font-size:12px;background:var(--sur);border:1px solid var(--bdr);color:var(--tx2);}
+.chip span{color:var(--tx);font-weight:700;margin-left:3px;}
+#s2{padding:0;}
+.gh{padding:10px 14px;background:var(--sur);border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:10px;}
+.gr{font-size:18px;font-weight:900;color:var(--ac2);}
+.gt{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(255,107,53,.12);border:1px solid var(--ac2);color:var(--ac2);}
+.tw{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.tn{font-size:34px;font-weight:900;transition:all .3s;}
+.tn.urg{color:var(--red);animation:pu .5s ease-in-out infinite;}
+@keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+.gbdy{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.pa{position:relative;flex-shrink:0;height:36vh;background:#000;overflow:hidden;}
+.pa img{width:100%;height:100%;object-fit:cover;}
+.pld{display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:10px;color:var(--tx2);font-size:13px;}
+.sp{width:36px;height:36px;border:3px solid var(--bdr);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.plb{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:4px 10px;border-radius:20px;font-size:11px;}
+.ua{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;}
+.mwp{position:relative;flex:1;overflow:hidden;}
+#mc{width:100%;height:100%;background:#0d2137;position:relative;overflow:hidden;cursor:crosshair;}
+#mc svg{width:100%;height:100%;}
+.cbw{position:absolute;bottom:10px;right:10px;z-index:20;}
+.wov{position:absolute;inset:0;background:rgba(10,14,26,.88);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30;}
+.wt{font-size:14px;color:var(--tx2);text-align:center;padding:0 20px;}
+#s3{padding:0;}
+.rsh{padding:18px;background:var(--sur);border-bottom:1px solid var(--bdr);text-align:center;}
+.rst{font-size:28px;font-weight:900;}
+.rrn{font-size:12px;color:var(--tx2);margin-top:4px;}
+.rpw{height:190px;overflow:hidden;position:relative;}
+.rpw img{width:100%;height:100%;object-fit:cover;}
+.ral{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.8);padding:5px 11px;border-radius:20px;font-size:12px;display:flex;gap:5px;align-items:center;}
+.rmw{height:190px;background:#0d2137;position:relative;overflow:hidden;}
+.rl{padding:14px 18px;flex:1;overflow-y:auto;}
+.ri{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:var(--sur);border:1px solid var(--bdr);margin-bottom:8px;}
+.ri.win{border-color:var(--gd);background:rgba(255,215,0,.07);}
+.rr{font-size:22px;font-weight:900;color:var(--tx2);width:26px;}
+.rr.g{color:var(--gd);}
+.rpn{flex:1;}
+.rpnn{font-size:14px;font-weight:700;}
+.rpd{font-size:11px;color:var(--tx2);margin-top:2px;}
+.rpt{font-size:22px;font-weight:900;color:var(--ac3);}
+.rsf{padding:14px 18px;border-top:1px solid var(--bdr);}
+#s4{align-items:center;justify-content:center;padding:30px 20px;gap:22px;text-align:center;}
+.fc{font-size:64px;animation:fl 2s ease-in-out infinite;}
+.ft{font-size:44px;font-weight:900;color:var(--gd);letter-spacing:3px;}
+.fw{font-size:22px;font-weight:900;margin-top:4px;}
+.fb{width:100%;max-width:340px;}
+.fi{display:flex;align-items:center;gap:10px;padding:13px 16px;border-radius:12px;background:var(--card);border:1px solid var(--bdr);margin-bottom:9px;}
+.fi:first-child{border-color:var(--gd);background:rgba(255,215,0,.08);}
+.fp{font-size:26px;font-weight:900;width:30px;color:var(--tx2);}
+.fp.p1{color:var(--gd)}.fp.p2{color:#c0c0c0}.fp.p3{color:#cd7f32}
+.fn{flex:1;text-align:left;font-size:14px;font-weight:700;}
+.fsc{font-size:28px;font-weight:900;color:var(--ac);}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:11px 20px;z-index:999;font-size:13px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.5);pointer-events:none;max-width:80vw;}
+.dv{height:1px;background:var(--bdr);margin:14px 0;}
+#lpm{width:100%;height:190px;border-radius:10px;background:#0d2137;overflow:hidden;cursor:crosshair;margin-bottom:10px;position:relative;}
+.lc{font-size:12px;color:var(--ac);font-family:monospace;text-align:center;}
+</style>
+</head>
+<body>
+ 
+<div id="s0" class="scr on">
+  <div class="globe">🌍</div>
+  <div><div class="ttl">GEOSNAP</div><div class="sub">地 圖 猜 猜 樂</div></div>
+  <div class="btns">
+    <button class="btn bp" id="bcr">🏠 建立房間</button>
+    <button class="btn bs" id="bjn">🚪 加入房間</button>
+  </div>
+</div>
+ 
+<div id="s1" class="scr">
+  <div class="rh"><div style="flex:1"><div class="rid" id="rid">ROOM #----</div><div class="rm">把房號和密碼告訴朋友</div></div><div class="bdg" id="rct">👥 1人</div></div>
+  <div class="rbdy">
+    <div class="chips" id="rch"></div>
+    <div class="sec">玩家列表</div>
+    <div class="pls" id="pls"></div>
+    <div id="hc" style="display:none">
+      <div class="dv"></div>
+      <div class="sec">遊戲模式</div>
+      <div class="mc">
+        <div class="mcd sel" id="mcf" onclick="selMode('friends')"><div class="mi">📸</div><div class="mn">朋友模式</div><div class="md">上傳自己照片</div></div>
+        <div class="mcd" id="mcr" onclick="selMode('random')"><div class="mi">🌐</div><div class="mn">隨機模式</div><div class="md">隨機世界圖片</div></div>
+      </div>
+      <div class="fg"><label>目標分數</label><select id="tsc"><option value="5">5 分</option><option value="10">10 分</option></select></div>
+    </div>
+  </div>
+  <div class="rf"><div class="row">
+    <button class="btn bg" onclick="leaveRoom()">離開</button>
+    <button class="btn bok" id="stbtn" style="display:none" onclick="startGame()">🎮 開始遊戲</button>
+    <div id="wts" style="flex:1;text-align:center;color:var(--tx2);font-size:13px;display:flex;align-items:center;justify-content:center;">等待房主開始...</div>
+  </div></div>
+</div>
+ 
+<div id="s2" class="scr">
+  <div class="gh"><div class="gr" id="grnd">第 1 題</div><div class="gt" id="gtg">朋友模式</div><div class="tw"><span style="font-size:11px;color:var(--tx2)">⏱</span><div class="tn" id="td">60</div></div></div>
+  <div class="gbdy">
+    <div class="pa" id="parea"><div class="pld" id="pld"><div class="sp"></div>等待照片上傳...</div><img id="pimg" style="display:none" src="" alt=""><div class="plb" id="plb" style="display:none"></div></div>
+    <div class="ua" id="uarea" style="display:none"><div style="font-size:48px">📷</div><div style="font-size:16px;font-weight:700">輪到你上傳照片！</div><div style="font-size:13px;color:var(--tx2)">選一張有地點資訊的照片</div><input type="file" id="fin" accept="image/*" style="display:none"><button class="btn bp" onclick="document.getElementById('fin').click()">選擇照片</button></div>
+    <div class="mwp" id="mwp" style="display:none"><div id="mc"><svg id="msv" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg></div><div class="wov" id="mwov"><div class="sp"></div><div class="wt" id="wovt">等待照片上傳中...</div></div><div class="cbw" id="cbw" style="display:none"><button class="btn bp" onclick="submitGuess()" style="padding:12px 18px;font-size:14px">✓ 確認答案</button></div></div>
+  </div>
+</div>
+ 
+<div id="s3" class="scr">
+  <div class="rsh"><div class="rst">🏆 本回合結果</div><div class="rrn" id="rrn">第 1 題</div></div>
+  <div class="rpw"><img id="rpim" src="" alt="" style="width:100%;height:100%;object-fit:cover"><div class="ral">📍 <span id="rlc">實際位置</span></div></div>
+  <div class="rmw"><div id="rmc" style="width:100%;height:100%;position:relative;overflow:hidden;"><svg id="rmsv" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+  <div class="rl" id="rl"></div>
+  <div class="rsf"><button class="btn bok" id="nxtb" style="width:100%;display:none">下一題 →</button><div id="nxtw" style="text-align:center;color:var(--tx2);font-size:13px;">等待房主進入下一題...</div></div>
+</div>
+ 
+<div id="s4" class="scr">
+  <div class="fc">👑</div>
+  <div><div class="ft">遊戲結束！</div><div class="fw" id="fwn"></div></div>
+  <div class="fb" id="fbd"></div>
+  <button class="btn bp" style="width:100%;max-width:300px" onclick="goHome()">🏠 回首頁</button>
+</div>
+ 
+<div class="ov" id="ovcr">
+  <div class="sht"><div class="stt">建立房間</div>
+    <div class="fg"><label>你的暱稱</label><input type="text" id="cn" placeholder="輸入暱稱" maxlength="12"></div>
+    <div class="fg"><label>房間密碼</label><input type="text" id="cp" placeholder="設定密碼" maxlength="20"></div>
+    <div class="row"><button class="btn bg" onclick="cov('ovcr')">取消</button><button class="btn bp" onclick="createRoom()">建立</button></div>
+  </div>
+</div>
+ 
+<div class="ov" id="ovjn">
+  <div class="sht"><div class="stt">加入房間</div>
+    <div class="fg"><label>你的暱稱</label><input type="text" id="jn" placeholder="輸入暱稱" maxlength="12"></div>
+    <div class="fg"><label>房間號碼</label><input type="text" id="jr" placeholder="6位房間號碼" maxlength="6" inputmode="numeric"></div>
+    <div class="fg"><label>密碼</label><input type="text" id="jp" placeholder="輸入密碼"></div>
+    <div class="row"><button class="btn bg" onclick="cov('ovjn')">取消</button><button class="btn bp" onclick="joinRoom()">加入</button></div>
+  </div>
+</div>
+ 
+<div class="ov" id="ovlc">
+  <div class="sht"><div class="stt">📍 標記拍攝地點</div>
+    <div style="font-size:13px;color:var(--tx2);margin-bottom:12px">照片沒有GPS，請點地圖標記拍攝地點</div>
+    <div id="lpm"></div>
+    <div class="lc" id="lcd">尚未選擇</div>
+    <div class="row" style="margin-top:12px"><button class="btn bg" onclick="cncloc()">取消</button><button class="btn bp" id="lcb" onclick="cfmloc()" disabled>確認位置</button></div>
+  </div>
+</div>
+ 
+<script>
+// Load Firebase dynamically so it works on any host
+function ld(url,cb){var s=document.createElement('script');s.src=url;s.onload=cb;s.onerror=function(){alert('無法載入Firebase，請確認網路連線後重新整理。');};document.head.appendChild(s);}
+ld('https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',function(){
+  ld('https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js',function(){
+    firebase.initializeApp({apiKey:"AIzaSyA6qtbhBkOtTGu3qHwe4P--hvmeml-PMyg",authDomain:"geoguess-game-3c934.firebaseapp.com",databaseURL:"https://geoguess-game-3c934-default-rtdb.firebaseio.com",projectId:"geoguess-game-3c934",storageBucket:"geoguess-game-3c934.firebasestorage.app",messagingSenderId:"737815808523",appId:"1:737815808523:web:7ede9c317674b6f81ed50e"});
+    window.DB=firebase.database();
+    document.getElementById('bcr').onclick=function(){oov('ovcr');};
+    document.getElementById('bjn').onclick=function(){oov('ovjn');};
+    document.getElementById('fin').onchange=onFile;
+  });
+});
+ 
+var S={id:null,nm:'',rid:null,ref:null,host:false,mode:'friends',ts:5,cur:0,photo:null,lat:null,lng:null,tmr:null,tl:60,done:false,upd:false,data:null,lloc:null,llng:null,ls:[]};
+var CL=['#00d4ff','#ff6b35','#7fff6b','#ffd700','#ff69b4','#9b59b6','#e74c3c','#1abc9c'];
+var LCS=[
+  {n:"艾菲爾鐵塔，巴黎，法國",la:48.8584,lo:2.2945,q:"Eiffel Tower Paris"},
+  {n:"大笨鐘，倫敦，英國",la:51.5007,lo:-0.1246,q:"Big Ben London"},
+  {n:"自由女神像，紐約，美國",la:40.6892,lo:-74.0445,q:"Statue of Liberty New York"},
+  {n:"富士山，日本",la:35.3606,lo:138.7278,q:"Mount Fuji Japan"},
+  {n:"悉尼歌劇院，澳洲",la:-33.8568,lo:151.2153,q:"Sydney Opera House Australia"},
+  {n:"泰姬瑪哈陵，印度",la:27.1751,lo:78.0421,q:"Taj Mahal India"},
+  {n:"鬥獸場，羅馬，義大利",la:41.8902,lo:12.4922,q:"Colosseum Rome"},
+  {n:"長城，北京，中國",la:40.4319,lo:116.5704,q:"Great Wall China"},
+  {n:"馬丘比丘，秘魯",la:-13.1631,lo:-72.545,q:"Machu Picchu Peru"},
+  {n:"聖家堂，巴塞隆納，西班牙",la:41.4036,lo:2.1744,q:"Sagrada Familia Barcelona"},
+  {n:"哈里發塔，杜拜",la:25.1972,lo:55.2744,q:"Burj Khalifa Dubai"},
+  {n:"聖托里尼，希臘",la:36.3932,lo:25.4615,q:"Santorini Greece blue dome"},
+  {n:"尼亞加拉瀑布",la:43.0962,lo:-79.0377,q:"Niagara Falls"},
+  {n:"雅典衛城，希臘",la:37.9715,lo:23.7267,q:"Acropolis Athens Greece"},
+  {n:"冰島極光",la:64.1355,lo:-21.8954,q:"Northern Lights Iceland aurora"},
+  {n:"威尼斯，義大利",la:45.4408,lo:12.3155,q:"Venice canal gondola Italy"},
+  {n:"巨石陣，英國",la:51.1789,lo:-1.8262,q:"Stonehenge England"},
+  {n:"彩虹山，秘魯",la:-13.9114,lo:-71.2657,q:"Rainbow Mountain Peru Vinicunca"},
+  {n:"張家界，中國",la:29.3251,lo:110.4349,q:"Zhangjiajie China Avatar mountains"},
+  {n:"吳哥窟，柬埔寨",la:13.4125,lo:103.867,q:"Angkor Wat Cambodia temple"},
+];
+ 
+// MAP
+var MW=1000,MH=500;
+var MSVG='<defs><linearGradient id="og" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#0d2137"/><stop offset="100%" style="stop-color:#1a3a55"/></linearGradient><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#2d5a3d"/><stop offset="100%" style="stop-color:#1e4a2d"/></linearGradient></defs><rect width="1000" height="500" fill="url(#og)"/><path d="M120,60 L220,50 L280,80 L290,140 L260,200 L240,260 L200,280 L160,260 L130,220 L100,180 L90,120 Z" fill="url(#lg)"/><path d="M200,290 L260,280 L290,320 L280,400 L240,450 L200,440 L170,390 L165,330 Z" fill="url(#lg)"/><path d="M440,50 L520,45 L540,80 L520,120 L480,130 L450,110 L430,80 Z" fill="url(#lg)"/><path d="M450,150 L520,140 L550,170 L560,250 L540,340 L500,390 L460,380 L430,320 L420,240 L430,180 Z" fill="url(#lg)"/><path d="M530,40 L750,35 L820,60 L860,100 L840,160 L780,180 L720,170 L660,190 L600,180 L560,150 L530,110 Z" fill="url(#lg)"/><path d="M620,180 L680,175 L700,230 L660,270 L620,240 L600,200 Z" fill="url(#lg)"/><path d="M720,175 L800,170 L820,210 L790,240 L740,230 L710,200 Z" fill="url(#lg)"/><path d="M760,280 L870,270 L900,310 L890,380 L840,410 L770,390 L740,350 L745,300 Z" fill="url(#lg)"/><path d="M830,100 L850,95 L858,115 L845,125 L828,115 Z" fill="url(#lg)"/><path d="M443,65 L456,60 L460,80 L450,90 L440,78 Z" fill="url(#lg)"/><line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(255,255,255,0.05)" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>';
+ 
+function im(id){var e=document.getElementById(id);if(e)e.innerHTML=MSVG;}
+function ll2p(lo,la){return{x:(lo+180)/360*MW,y:(90-la)/180*MH};}
+function p2ll(x,y,cw,ch){return{la:90-y/ch*180,lo:x/cw*360-180};}
+function pin(sid,la,lo,cl,lb){
+  var sv=document.getElementById(sid);if(!sv)return;
+  var p=ll2p(lo,la),g=document.createElementNS("http://www.w3.org/2000/svg","g");
+  var pu=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  pu.setAttribute("cx",p.x);pu.setAttribute("cy",p.y);pu.setAttribute("r","8");pu.setAttribute("fill","none");pu.setAttribute("stroke",cl);pu.setAttribute("stroke-width","3");pu.setAttribute("opacity","0.6");
+  var a1=document.createElementNS("http://www.w3.org/2000/svg","animate");a1.setAttribute("attributeName","r");a1.setAttribute("values","8;22;8");a1.setAttribute("dur","2s");a1.setAttribute("repeatCount","indefinite");
+  var a2=document.createElementNS("http://www.w3.org/2000/svg","animate");a2.setAttribute("attributeName","opacity");a2.setAttribute("values","0.6;0;0.6");a2.setAttribute("dur","2s");a2.setAttribute("repeatCount","indefinite");
+  pu.appendChild(a1);pu.appendChild(a2);
+  var c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r","7");c.setAttribute("fill",cl);c.setAttribute("stroke","white");c.setAttribute("stroke-width","2");
+  var t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",p.x+10);t.setAttribute("y",p.y+4);t.setAttribute("fill","white");t.setAttribute("font-size","11");t.setAttribute("font-weight","700");t.textContent=lb;
+  g.appendChild(pu);g.appendChild(c);g.appendChild(t);sv.appendChild(g);
+}
+function ln(sid,la1,lo1,la2,lo2,cl){
+  var sv=document.getElementById(sid);if(!sv)return;
+  var p1=ll2p(lo1,la1),p2=ll2p(lo2,la2);
+  var l=document.createElementNS("http://www.w3.org/2000/svg","line");
+  l.setAttribute("x1",p1.x);l.setAttribute("y1",p1.y);l.setAttribute("x2",p2.x);l.setAttribute("y2",p2.y);l.setAttribute("stroke",cl);l.setAttribute("stroke-width","1.5");l.setAttribute("stroke-dasharray","5,3");l.setAttribute("opacity","0.7");
+  sv.appendChild(l);
+}
+function dst(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z));}
+function fdst(k){if(k<10)return k.toFixed(1)+' km';if(k<1000)return Math.round(k)+' km';return (k/1000).toFixed(1)+'千km';}
+ 
+// UI
+function ss(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.remove('on');});document.getElementById(id).classList.add('on');}
+function toast(m,d){document.querySelectorAll('.toast').forEach(function(t){t.remove();});var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove();},d||3000);}
+function oov(id){document.getElementById(id).classList.add('on');}
+function cov(id){document.getElementById(id).classList.remove('on');}
+ 
+// ROOM
+function gid(n){return Math.random().toString(36).substr(2,n||6).toUpperCase();}
+function gpid(){return 'p'+Date.now()+Math.random().toString(36).substr(2,4);}
+ 
+async function createRoom(){
+  var nm=document.getElementById('cn').value.trim(),pw=document.getElementById('cp').value.trim();
+  if(!nm){toast('請輸入暱稱');return;}if(!pw){toast('請設定密碼');return;}
+  S.id=gpid();S.nm=nm;S.host=true;S.rid=gid();
+  await DB.ref('rooms/'+S.rid).set({password:pw,hostId:S.id,gameMode:'friends',targetScore:5,status:'lobby',currentRound:0,createdAt:Date.now(),players:{[S.id]:{name:nm,score:0,color:CL[0],joinedAt:Date.now()}}});
+  cov('ovcr');enRoom();
+}
+ 
+async function joinRoom(){
+  var nm=document.getElementById('jn').value.trim(),rid=document.getElementById('jr').value.trim().toUpperCase(),pw=document.getElementById('jp').value.trim();
+  if(!nm||!rid||!pw){toast('請填寫所有欄位');return;}
+  var snap=await DB.ref('rooms/'+rid).once('value'),r=snap.val();
+  if(!r){toast('找不到房間');return;}if(r.password!==pw){toast('密碼錯誤');return;}if(r.status!=='lobby'){toast('遊戲已開始');return;}
+  S.id=gpid();S.nm=nm;S.host=false;S.rid=rid;
+  var cnt=Object.keys(r.players||{}).length;
+  await DB.ref('rooms/'+rid+'/players/'+S.id).set({name:nm,score:0,color:CL[cnt%CL.length],joinedAt:Date.now()});
+  cov('ovjn');enRoom();
+}
+ 
+function enRoom(){
+  S.ref=DB.ref('rooms/'+S.rid);
+  document.getElementById('rid').textContent='ROOM #'+S.rid;
+  if(S.host){document.getElementById('hc').style.display='block';document.getElementById('stbtn').style.display='block';document.getElementById('wts').style.display='none';}
+  var rl=S.ref.on('value',function(snap){
+    var r=snap.val();if(!r)return;
+    updLobby(r);
+    if(r.status==='playing'&&document.getElementById('s1').classList.contains('on')){S.mode=r.gameMode;S.ts=r.targetScore;S.cur=r.currentRound||0;enGame(r);}
+    if(r.status==='result'&&!document.getElementById('s3').classList.contains('on'))shResult(r);
+    if(r.status==='final')shFinal(r);
+  });
+  S.ls.push({ref:S.ref,l:rl,t:'value'});
+  ss('s1');
+}
+ 
+function updLobby(r){
+  var pl=Object.entries(r.players||{}).sort(function(a,b){return a[1].joinedAt-b[1].joinedAt;});
+  document.getElementById('rct').textContent='👥 '+pl.length+'人';
+  document.getElementById('rch').innerHTML='<div class="chip">模式<span>'+(r.gameMode==='friends'?'朋友':'隨機')+'</span></div><div class="chip">目標<span>'+(r.targetScore||5)+'分</span></div><div class="chip">房號<span>#'+S.rid+'</span></div>';
+  document.getElementById('pls').innerHTML=pl.map(function(e,i){var id=e[0],p=e[1];return '<div class="pi"><div class="av" style="background:'+p.color+'22;color:'+p.color+'">'+p.name[0].toUpperCase()+'</div><div class="pn">'+p.name+(id===S.id?' （你）':'')+'</div><div class="ps">'+(p.score||0)+'</div>'+(id===r.hostId?'<span class="hb">房主</span>':'')+'</div>';}).join('');
+}
+ 
+function selMode(m){
+  S.mode=m;document.getElementById('mcf').classList.toggle('sel',m==='friends');document.getElementById('mcr').classList.toggle('sel',m==='random');
+  if(S.ref)S.ref.update({gameMode:m});
+}
+ 
+function leaveRoom(){
+  if(S.rid&&S.id)DB.ref('rooms/'+S.rid+'/players/'+S.id).remove();
+  clsL();clsT();S.ref=null;ss('s0');
+}
+ 
+async function startGame(){
+  var ts=parseInt(document.getElementById('tsc').value),snap=await S.ref.once('value'),r=snap.val();
+  var pids=Object.keys(r.players||{}),q=pids.slice();
+  for(var i=q.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=q[i];q[i]=q[j];q[j]=t;}
+  await S.ref.update({status:'playing',gameMode:S.mode,targetScore:ts,currentRound:1,uploaderQueue:q,currentUploaderIndex:0,rounds:null});
+}
+ 
+// GAME
+function enGame(r){
+  ss('s2');S.cur=r.currentRound;S.lat=null;S.lng=null;S.done=false;S.upd=false;
+  document.getElementById('grnd').textContent='第 '+S.cur+' 題';
+  document.getElementById('gtg').textContent=r.gameMode==='friends'?'📸 朋友模式':'🌐 隨機模式';
+  im('msv');
+  document.getElementById('pld').style.display='flex';document.getElementById('pimg').style.display='none';document.getElementById('plb').style.display='none';
+  document.getElementById('parea').style.display='block';document.getElementById('uarea').style.display='none';
+  document.getElementById('mwp').style.display='block';document.getElementById('mwov').style.display='flex';document.getElementById('cbw').style.display='none';
+  document.getElementById('mc').onclick=function(e){
+    if(!S.photo||S.done)return;
+    var rect=this.getBoundingClientRect(),pos=p2ll(e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height);
+    S.lat=pos.la;S.lng=pos.lo;im('msv');pin('msv',pos.la,pos.lo,'#ff6b35','你');document.getElementById('cbw').style.display='block';
+  };
+  if(r.gameMode==='random'){if(S.host)ldRnd(r.currentRound);}
+  else{
+    var q=r.uploaderQueue||[],idx=r.currentUploaderIndex||0,uid=q[idx%q.length];
+    if(uid===S.id){document.getElementById('parea').style.display='none';document.getElementById('mwp').style.display='none';document.getElementById('uarea').style.display='flex';}
+    else{document.getElementById('wovt').textContent='等待 '+(r.players[uid]?r.players[uid].name:'玩家')+' 上傳照片...';}
   }
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Noto Sans TC', sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-  body::before {
-    content:'';
-    position:fixed; inset:0;
-    background: radial-gradient(ellipse at 20% 10%, rgba(0,212,255,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 90%, rgba(255,107,53,0.06) 0%, transparent 50%);
-    pointer-events:none; z-index:0;
-  }
-
-  /* ===== SCREENS ===== */
-  .screen { display:none; position:relative; z-index:1; min-height:100vh; }
-  .screen.active { display:flex; flex-direction:column; }
-
-  /* ===== LANDING ===== */
-  #screen-landing {
-    align-items:center; justify-content:center;
-    padding: 40px 24px;
-    gap: 32px;
-  }
-  .logo-area { text-align:center; }
-  .logo-title {
-    font-family:'Bebas Neue', cursive;
-    font-size: clamp(52px, 15vw, 80px);
-    letter-spacing: 4px;
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    line-height:1;
-  }
-  .logo-sub { color: var(--text2); font-size:14px; letter-spacing:3px; margin-top:6px; }
-  .globe-icon { font-size:64px; margin-bottom:8px; animation: float 3s ease-in-out infinite; }
-  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
-
-  .landing-btns { display:flex; flex-direction:column; gap:14px; width:100%; max-width:320px; }
-
-  /* ===== BUTTONS ===== */
-  .btn {
-    padding: 16px 24px;
-    border-radius: var(--radius);
-    border: none; cursor:pointer;
-    font-family: 'Noto Sans TC', sans-serif;
-    font-size:16px; font-weight:700;
-    transition: all 0.2s; letter-spacing:1px;
-    position:relative; overflow:hidden;
-  }
-  .btn::after {
-    content:''; position:absolute; inset:0;
-    background: rgba(255,255,255,0.1);
-    opacity:0; transition:opacity 0.2s;
-  }
-  .btn:active::after { opacity:1; }
-  .btn-primary {
-    background: linear-gradient(135deg, var(--accent), #0099cc);
-    color: #000; box-shadow: 0 4px 20px rgba(0,212,255,0.3);
-  }
-  .btn-secondary {
-    background: linear-gradient(135deg, var(--accent2), #cc4400);
-    color: #fff; box-shadow: 0 4px 20px rgba(255,107,53,0.3);
-  }
-  .btn-ghost {
-    background: transparent;
-    color: var(--text2); border: 1px solid var(--border);
-  }
-  .btn-danger { background: var(--danger); color:#fff; }
-  .btn-success {
-    background: linear-gradient(135deg, var(--accent3), #44cc00);
-    color:#000;
-  }
-  .btn:disabled { opacity:0.4; cursor:not-allowed; }
+  var rdref=DB.ref('rooms/'+S.rid+'/rounds/'+S.cur);
+  var rl=rdref.on('value',function(snap){var rd=snap.val();if(rd&&rd.photo)dpPhoto(rd.photo);});
+  S.ls.push({ref:rdref,l:rl,t:'value'});
+  wchG();
+}
+ 
+async function ldRnd(rnd){
+  var ex=await DB.ref('rooms/'+S.rid+'/rounds/'+rnd+'/photo').once('value');if(ex.val())return;
+  var loc=LCS[(rnd-1)%LCS.length],url='https://picsum.photos/seed/'+encodeURIComponent(loc.n)+'/800/500';
+  try{var res=await fetch('https://api.unsplash.com/search/photos?query='+encodeURIComponent(loc.q)+'&per_page=3&client_id=oE7LclnJj6wfqdSSiMaHDZRvYQGGOEUV2X_TUQvJvEk');var d=await res.json();if(d.results&&d.results.length>0)url=d.results[0].urls.regular;}catch(e){}
+  await DB.ref('rooms/'+S.rid+'/rounds/'+rnd).set({photo:{url:url,lat:loc.la,lng:loc.lo,locationName:loc.n,uploader:'系統'},startTime:Date.now(),mode:'random'});
+  stT();
+}
+ 
+function dpPhoto(ph){
+  S.photo=ph;document.getElementById('pld').style.display='none';document.getElementById('pimg').src=ph.url;document.getElementById('pimg').style.display='block';
+  document.getElementById('plb').textContent='📷 '+ph.uploader;document.getElementById('plb').style.display='block';
+  document.getElementById('parea').style.display='block';document.getElementById('uarea').style.display='none';document.getElementById('mwp').style.display='block';document.getElementById('mwov').style.display='none';
+  if(!S.tmr)stT();
+}
+ 
+function stT(){clsT();S.tl=60;updT();S.tmr=setInterval(function(){S.tl--;updT();if(S.tl<=0){clsT();if(!S.done)autoSkip();}},1000);}
+function clsT(){if(S.tmr){clearInterval(S.tmr);S.tmr=null;}}
+function updT(){var e=document.getElementById('td');if(!e)return;e.textContent=S.tl;e.classList.toggle('urg',S.tl<=10);}
+function autoSkip(){S.done=true;DB.ref('rooms/'+S.rid+'/rounds/'+S.cur+'/guesses/'+S.id).set({lat:null,lng:null,name:S.nm,skipped:true});toast('時間到！自動跳過本回合');}
+ 
+async function submitGuess(){
+  if(!S.lat||S.done)return;S.done=true;clsT();document.getElementById('cbw').style.display='none';
+  await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur+'/guesses/'+S.id).set({lat:S.lat,lng:S.lng,name:S.nm,skipped:false,t:Date.now()});
+  toast('已送出答案！等待其他玩家...');
+}
+ 
+function wchG(){
+  if(!S.host)return;
+  var gref=DB.ref('rooms/'+S.rid+'/rounds/'+S.cur+'/guesses');
+  var gl=gref.on('value',async function(snap){
+    var g=snap.val()||{},rsnap=await S.ref.once('value'),r=rsnap.val();if(!r)return;
+    if(Object.keys(g).length>=Object.keys(r.players||{}).length){
+      gref.off('value',gl);
+      var rdsnap=await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur).once('value');
+      calcR(r,rdsnap.val());
+    }
+  });
+  S.ls.push({ref:gref,l:gl,t:'value'});
+  setTimeout(async function(){
+    if(S.host&&S.ref){var rsnap=await S.ref.once('value'),r=rsnap.val();if(r&&r.status==='playing'){var rdsnap=await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur).once('value');if(rdsnap.val()&&rdsnap.val().photo)calcR(r,rdsnap.val());}}
+  },65000);
+}
+ 
+async function calcR(room,round){
+  if(!round||!round.photo)return;
+  var ph=round.photo,gs=round.guesses||{},pl=room.players||{};
+  var res=Object.entries(pl).map(function(e){var pid=e[0],p=e[1],g=gs[pid];
+    if(!g||g.skipped||g.lat===null)return{pid:pid,name:p.name,color:p.color,distance:Infinity,skipped:true,score:0};
+    return{pid:pid,name:p.name,color:p.color,distance:dst(ph.lat,ph.lng,g.lat,g.lng),lat:g.lat,lng:g.lng,skipped:false,score:0};
+  });
+  res.sort(function(a,b){return a.distance-b.distance;});
+  var w=res.find(function(r){return !r.skipped;});if(w)w.score=1;
+  var upd={};res.forEach(function(r){if(r.score>0)upd['players/'+r.pid+'/score']=(pl[r.pid]?pl[r.pid].score||0:0)+r.score;});
+  await S.ref.update(Object.assign({},upd,{status:'result',lastResults:res,['rounds/'+S.cur+'/results']:res}));
+}
+ 
+// RESULT
+function shResult(room){
+  clsT();ss('s3');
+  var res=room.lastResults||[],rd=room.rounds&&room.rounds[S.cur];
+  document.getElementById('rrn').textContent='第 '+S.cur+' 題';
+  if(rd&&rd.photo){document.getElementById('rpim').src=rd.photo.url;document.getElementById('rlc').textContent=rd.photo.locationName||'';}
+  im('rmsv');if(rd&&rd.photo){pin('rmsv',rd.photo.lat,rd.photo.lng,'#ffd700','答案');}
+  res.forEach(function(r){if(!r.skipped&&r.lat&&rd&&rd.photo){pin('rmsv',r.lat,r.lng,r.color,r.name);ln('rmsv',r.lat,r.lng,rd.photo.lat,rd.photo.lng,r.color);}});
+  document.getElementById('rl').innerHTML=res.map(function(r,i){return '<div class="ri'+(i===0&&!r.skipped?' win':'')+'"><div class="rr'+(i===0?' g':'')+'">'+[,'🥇','🥈','🥉'][i+1]||i+1+'</div><div class="av" style="width:30px;height:30px;border-radius:50%;background:'+r.color+'22;color:'+r.color+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900">'+r.name[0]+'</div><div class="rpn"><div class="rpnn">'+r.name+(r.pid===S.id?' （你）':'')+'</div><div class="rpd">'+(r.skipped?'⏱ 時間到，已跳過':'距離：'+fdst(r.distance))+'</div></div><div class="rpt">'+(r.score>0?'+1':'')+'</div></div>';}).join('');
+  if(S.host){
+    var mx=Math.max.apply(null,Object.values(room.players||{}).map(function(p){return p.score||0;}));
+    document.getElementById('nxtb').style.display='block';document.getElementById('nxtw').style.display='none';
+    if(mx>=(room.targetScore||5)){document.getElementById('nxtb').textContent='查看最終結果 🏆';document.getElementById('nxtb').onclick=endGame;}
+    else{document.getElementById('nxtb').textContent='下一題 →';document.getElementById('nxtb').onclick=nextRound;}
+  }else{document.getElementById('nxtb').style.display='none';document.getElementById('nxtw').style.display='block';}
+}
+ 
+async function nextRound(){var snap=await S.ref.once('value'),r=snap.val(),nr=S.cur+1,ni=(r.currentUploaderIndex||0)+1;S.cur=nr;await S.ref.update({status:'playing',currentRound:nr,currentUploaderIndex:ni,lastResults:null});}
+async function endGame(){await S.ref.update({status:'final'});}
+ 
+function shFinal(room){
+  clsT();ss('s4');
+  var pl=Object.entries(room.players||{}).sort(function(a,b){return(b[1].score||0)-(a[1].score||0);});
+  document.getElementById('fwn').textContent='🎉 '+pl[0][1].name+' 獲勝！';
+  var pp=['p1','p2','p3'],pe=['👑','🥈','🥉'];
+  document.getElementById('fbd').innerHTML=pl.map(function(e,i){var id=e[0],p=e[1];return '<div class="fi"><div class="fp '+(pp[i]||'')+'">'+( pe[i]||i+1)+'</div><div class="av" style="width:34px;height:34px;border-radius:50%;background:'+p.color+'22;color:'+p.color+';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;flex-shrink:0">'+p.name[0]+'</div><div class="fn">'+p.name+(id===S.id?' （你）':'')+'</div><div class="fsc">'+(p.score||0)+'</div></div>';}).join('');
+}
+ 
+function goHome(){clsL();clsT();if(S.rid&&S.id)DB.ref('rooms/'+S.rid+'/players/'+S.id).remove();S={id:null,nm:'',rid:null,ref:null,host:false,mode:'friends',ts:5,cur:0,photo:null,lat:null,lng:null,tmr:null,tl:60,done:false,upd:false,data:null,lloc:null,llng:null,ls:[]};ss('s0');}
+ 
+// PHOTO
+function onFile(e){
+  var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();rd.onload=function(ev){S.data=ev.target.result;exGPS(ev.target.result,function(la,lo){if(la!==null)upPhoto(S.data,la,lo,null);else shLocPick();});};rd.readAsArrayBuffer(f);
+}
+ 
+function exGPS(buf,cb){
+  try{
+    var v=new DataView(buf);if(v.getUint8(0)!==0xFF||v.getUint8(1)!==0xD8){cb(null,null);return;}
+    var off=2;while(off<v.byteLength-4){if(v.getUint8(off)!==0xFF)break;var mk=v.getUint8(off+1),ln=v.getUint16(off+2);
+      if(mk===0xE1){var es=String.fromCharCode.apply(null,new Uint8Array(buf,off+4,6));if(es.indexOf('Exif')>=0){var g=pGPS(new DataView(buf,off+4,ln-2));cb(g.la,g.lo);return;}}
+      off+=2+ln;}cb(null,null);
+  }catch(e){cb(null,null);}
+}
+ 
+function pGPS(dv){
+  try{
+    var le=dv.getUint16(6)===0x4949;
+    var r16=function(o){return dv.getUint16(o,le);},r32=function(o){return dv.getUint32(o,le);};
+    var to=6,io=r32(to+4)+to,ic=r16(io),go=null;
+    for(var i=0;i<ic;i++){var eo=io+2+i*12;if(r16(eo)===0x8825){go=r32(eo+8)+to;break;}}
+    if(!go)return{la:null,lo:null};
+    var gc=r16(go),lr='N',lgr='E',la=null,lo=null;
+    for(var i=0;i<gc;i++){var eo=go+2+i*12,tg=r16(eo);
+      if(tg===1)lr=String.fromCharCode(dv.getUint8(eo+8));
+      if(tg===3)lgr=String.fromCharCode(dv.getUint8(eo+8));
+      if(tg===2){var vo=r32(eo+8)+to;var d=rat(dv,vo,le),m=rat(dv,vo+8,le),s=rat(dv,vo+16,le);la=d+m/60+s/3600;if(lr==='S')la=-la;}
+      if(tg===4){var vo=r32(eo+8)+to;var d=rat(dv,vo,le),m=rat(dv,vo+8,le),s=rat(dv,vo+16,le);lo=d+m/60+s/3600;if(lgr==='W')lo=-lo;}
+    }
+    return{la:la,lo:lo};
+  }catch(e){return{la:null,lo:null};}
+}
+function rat(dv,o,le){var n=dv.getUint32(o,le),d=dv.getUint32(o+4,le);return d?n/d:0;}
+ 
+async function upPhoto(data,la,lo,locN){
+  var b64=await ab64(data),url='data:image/jpeg;base64,'+b64,ln=locN||aLoc(la,lo);
+  await DB.ref('rooms/'+S.rid+'/rounds/'+S.cur).set({photo:{url:url,lat:la,lng:lo,locationName:ln,uploader:S.nm},startTime:Date.now(),mode:'friends'});
+  S.upd=true;document.getElementById('uarea').style.display='none';document.getElementById('parea').style.display='block';document.getElementById('mwp').style.display='block';
+  if(S.host)stT();wchG();
+}
+function ab64(buf){return new Promise(function(res){var r=new FileReader();r.onload=function(e){res(e.target.result.split(',')[1]);};r.readAsDataURL(new Blob([buf]));});}
+function aLoc(la,lo){
+  if(la>20&&la<55&&lo>70&&lo<140)return '亞洲';if(la>35&&la<70&&lo>-10&&lo<40)return '歐洲';
+  if(la>25&&la<70&&lo>-130&&lo<-60)return '北美洲';if(la<15&&la>-60&&lo>-80&&lo<-35)return '南美洲';
+  if(la>-40&&la<40&&lo>-20&&lo<55)return '非洲';if(la<-10&&lo>110&&lo<155)return '澳洲';
+  return la.toFixed(1)+'°, '+lo.toFixed(1)+'°';
+}
+ 
+// LOC PICKER
+function shLocPick(){
+  oov('ovlc');
+  setTimeout(function(){
+    var el=document.getElementById('lpm');el.innerHTML='<svg id="lpsv" width="100%" height="100%" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>';
+    im('lpsv');S.lloc=null;S.llng=null;
+    el.onclick=function(e){var rect=el.getBoundingClientRect(),pos=p2ll(e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height);S.lloc=pos.la;S.llng=pos.lo;im('lpsv');pin('lpsv',pos.la,pos.lo,'#ff6b35','');document.getElementById('lcd').textContent=pos.la.toFixed(3)+'°, '+pos.lo.toFixed(3)+'°';document.getElementById('lcb').disabled=false;};
+  },100);
+}
+function cfmloc(){if(S.lloc===null)return;cov('ovlc');upPhoto(S.data,S.lloc,S.llng,null);}
+function cncloc(){cov('ovlc');S.data=null;}
+ 
+// CLEANUP
+function clsL(){S.ls.forEach(function(x){x.ref.off(x.t,x.l);});S.ls=[];}
+window.addEventListener('beforeunload',function(){if(S.rid&&S.id)DB.ref('rooms/'+S.rid+'/players/'+S.id).remove();});
+</script>
+</body>
+</html>
+ 

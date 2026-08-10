@@ -68,16 +68,17 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
 .tn.urg{color:var(--red);animation:pu .5s ease-in-out infinite;}
 @keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
 .gbdy{flex:1;display:flex;flex-direction:column;overflow:hidden;}
-.pa{position:relative;flex-shrink:0;height:36vh;background:#000;overflow:hidden;}
-.pa img{width:100%;height:100%;object-fit:cover;}
+.pa{position:relative;flex-shrink:0;height:42vh;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.pa img{width:100%;height:100%;object-fit:contain;background:#111;}
 .pld{display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:10px;color:var(--tx2);font-size:13px;}
 .sp{width:36px;height:36px;border:3px solid var(--bdr);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
 .plb{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);padding:4px 10px;border-radius:20px;font-size:11px;}
 .ua{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;}
 .mwp{position:relative;flex:1;overflow:hidden;}
-#mc{width:100%;height:100%;background:#0d2137;position:relative;overflow:hidden;cursor:crosshair;}
+#mc{width:100%;height:100%;background:#0d2137;position:relative;overflow:hidden;}
 #mc svg{width:100%;height:100%;}
+.map-tip{background:rgba(0,0,0,0.8)!important;border:none!important;color:white!important;font-size:12px!important;font-weight:700!important;padding:2px 6px!important;}
 .cbw{position:absolute;bottom:10px;right:10px;z-index:20;}
 .wov{position:absolute;inset:0;background:rgba(10,14,26,.88);backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:30;}
 .wt{font-size:14px;color:var(--tx2);text-align:center;padding:0 20px;}
@@ -85,8 +86,8 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
 .rsh{padding:18px;background:var(--sur);border-bottom:1px solid var(--bdr);text-align:center;}
 .rst{font-size:28px;font-weight:900;}
 .rrn{font-size:12px;color:var(--tx2);margin-top:4px;}
-.rpw{height:190px;overflow:hidden;position:relative;}
-.rpw img{width:100%;height:100%;object-fit:cover;}
+.rpw{height:220px;overflow:hidden;position:relative;background:#111;display:flex;align-items:center;justify-content:center;}
+.rpw img{width:100%;height:100%;object-fit:contain;}
 .ral{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.8);padding:5px 11px;border-radius:20px;font-size:12px;display:flex;gap:5px;align-items:center;}
 .rmw{height:190px;background:#0d2137;position:relative;overflow:hidden;}
 .rl{padding:14px 18px;flex:1;overflow-y:auto;}
@@ -140,7 +141,7 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
         <div class="mcd sel" id="mcf" onclick="selMode('friends')"><div class="mi">📸</div><div class="mn">朋友模式</div><div class="md">上傳自己照片</div></div>
         <div class="mcd" id="mcr" onclick="selMode('random')"><div class="mi">🌐</div><div class="mn">隨機模式</div><div class="md">隨機世界圖片</div></div>
       </div>
-      <div class="fg"><label>目標分數</label><select id="tsc"><option value="5">5 分</option><option value="10">10 分</option></select></div>
+      <div class="fg"><label>結束條件（總分達到後遊戲結束）</label><select id="tsc"><option value="10000">10,000 分</option><option value="20000">20,000 分</option><option value="5">5 題（固定題數）</option><option value="10">10 題（固定題數）</option></select></div>
     </div>
   </div>
   <div class="rf"><div class="row">
@@ -155,14 +156,14 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
   <div class="gbdy">
     <div class="pa" id="parea"><div class="pld" id="pld"><div class="sp"></div>等待照片上傳...</div><img id="pimg" style="display:none" src="" alt=""><div class="plb" id="plb" style="display:none"></div></div>
     <div class="ua" id="uarea" style="display:none"><div style="font-size:48px">📷</div><div style="font-size:16px;font-weight:700">輪到你上傳照片！</div><div style="font-size:13px;color:var(--tx2)">選一張有地點資訊的照片</div><input type="file" id="fin" accept="image/*" style="display:none"><button class="btn bp" onclick="document.getElementById('fin').click()">選擇照片</button></div>
-    <div class="mwp" id="mwp" style="display:none"><div id="mc"><svg id="msv" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg></div><div class="wov" id="mwov"><div class="sp"></div><div class="wt" id="wovt">等待照片上傳中...</div></div><div class="cbw" id="cbw" style="display:none"><button class="btn bp" onclick="submitGuess()" style="padding:12px 18px;font-size:14px">✓ 確認答案</button></div></div>
+    <div class="mwp" id="mwp" style="display:none"><div id="mc"></div><div class="wov" id="mwov"><div class="sp"></div><div class="wt" id="wovt">等待照片上傳中...</div></div><div class="cbw" id="cbw" style="display:none"><button class="btn bp" onclick="submitGuess()" style="padding:12px 18px;font-size:14px">✓ 確認答案</button></div></div>
   </div>
 </div>
  
 <div id="s3" class="scr">
   <div class="rsh"><div class="rst">🏆 本回合結果</div><div class="rrn" id="rrn">第 1 題</div></div>
   <div class="rpw"><img id="rpim" src="" alt="" style="width:100%;height:100%;object-fit:cover"><div class="ral">📍 <span id="rlc">實際位置</span></div></div>
-  <div class="rmw"><div id="rmc" style="width:100%;height:100%;position:relative;overflow:hidden;"><svg id="rmsv" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg></div></div>
+  <div class="rmw"><div id="rmc" style="width:100%;height:100%;position:relative;overflow:hidden;"></div></div>
   <div class="rl" id="rl"></div>
   <div class="rsf"><button class="btn bok" id="nxtb" style="width:100%;display:none">下一題 →</button><div id="nxtw" style="text-align:center;color:var(--tx2);font-size:13px;">等待房主進入下一題...</div></div>
 </div>
@@ -194,7 +195,7 @@ body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,sa
 <div class="ov" id="ovlc">
   <div class="sht"><div class="stt">📍 標記拍攝地點</div>
     <div style="font-size:13px;color:var(--tx2);margin-bottom:12px">照片沒有GPS，請點地圖標記拍攝地點</div>
-    <div id="lpm"></div>
+    <div id="lpm" style="height:220px;border-radius:10px;overflow:hidden;margin-bottom:10px;"></div>
     <div class="lc" id="lcd">尚未選擇</div>
     <div class="row" style="margin-top:12px"><button class="btn bg" onclick="cncloc()">取消</button><button class="btn bp" id="lcb" onclick="cfmloc()" disabled>確認位置</button></div>
   </div>
@@ -238,31 +239,104 @@ var LCS=[
   {n:"吳哥窟，柬埔寨",la:13.4125,lo:103.867,q:"Angkor Wat Cambodia temple"},
 ];
  
-// MAP
-var MW=1000,MH=500;
-var MSVG='<defs><linearGradient id="og" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#0d2137"/><stop offset="100%" style="stop-color:#1a3a55"/></linearGradient><linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#2d5a3d"/><stop offset="100%" style="stop-color:#1e4a2d"/></linearGradient></defs><rect width="1000" height="500" fill="url(#og)"/><path d="M120,60 L220,50 L280,80 L290,140 L260,200 L240,260 L200,280 L160,260 L130,220 L100,180 L90,120 Z" fill="url(#lg)"/><path d="M200,290 L260,280 L290,320 L280,400 L240,450 L200,440 L170,390 L165,330 Z" fill="url(#lg)"/><path d="M440,50 L520,45 L540,80 L520,120 L480,130 L450,110 L430,80 Z" fill="url(#lg)"/><path d="M450,150 L520,140 L550,170 L560,250 L540,340 L500,390 L460,380 L430,320 L420,240 L430,180 Z" fill="url(#lg)"/><path d="M530,40 L750,35 L820,60 L860,100 L840,160 L780,180 L720,170 L660,190 L600,180 L560,150 L530,110 Z" fill="url(#lg)"/><path d="M620,180 L680,175 L700,230 L660,270 L620,240 L600,200 Z" fill="url(#lg)"/><path d="M720,175 L800,170 L820,210 L790,240 L740,230 L710,200 Z" fill="url(#lg)"/><path d="M760,280 L870,270 L900,310 L890,380 L840,410 L770,390 L740,350 L745,300 Z" fill="url(#lg)"/><path d="M830,100 L850,95 L858,115 L845,125 L828,115 Z" fill="url(#lg)"/><path d="M443,65 L456,60 L460,80 L450,90 L440,78 Z" fill="url(#lg)"/><line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(255,255,255,0.05)" stroke-width="1"/><line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>';
+// MAP - Leaflet based
+var gameMap=null, resultMap=null, locMap=null;
+var gameMarkers=[], resultMarkers=[], locMarker=null;
  
-function im(id){var e=document.getElementById(id);if(e)e.innerHTML=MSVG;}
-function ll2p(lo,la){return{x:(lo+180)/360*MW,y:(90-la)/180*MH};}
-function p2ll(x,y,cw,ch){return{la:90-y/ch*180,lo:x/cw*360-180};}
-function pin(sid,la,lo,cl,lb){
-  var sv=document.getElementById(sid);if(!sv)return;
-  var p=ll2p(lo,la),g=document.createElementNS("http://www.w3.org/2000/svg","g");
-  var pu=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  pu.setAttribute("cx",p.x);pu.setAttribute("cy",p.y);pu.setAttribute("r","8");pu.setAttribute("fill","none");pu.setAttribute("stroke",cl);pu.setAttribute("stroke-width","3");pu.setAttribute("opacity","0.6");
-  var a1=document.createElementNS("http://www.w3.org/2000/svg","animate");a1.setAttribute("attributeName","r");a1.setAttribute("values","8;22;8");a1.setAttribute("dur","2s");a1.setAttribute("repeatCount","indefinite");
-  var a2=document.createElementNS("http://www.w3.org/2000/svg","animate");a2.setAttribute("attributeName","opacity");a2.setAttribute("values","0.6;0;0.6");a2.setAttribute("dur","2s");a2.setAttribute("repeatCount","indefinite");
-  pu.appendChild(a1);pu.appendChild(a2);
-  var c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("cx",p.x);c.setAttribute("cy",p.y);c.setAttribute("r","7");c.setAttribute("fill",cl);c.setAttribute("stroke","white");c.setAttribute("stroke-width","2");
-  var t=document.createElementNS("http://www.w3.org/2000/svg","text");t.setAttribute("x",p.x+10);t.setAttribute("y",p.y+4);t.setAttribute("fill","white");t.setAttribute("font-size","11");t.setAttribute("font-weight","700");t.textContent=lb;
-  g.appendChild(pu);g.appendChild(c);g.appendChild(t);sv.appendChild(g);
+function initLeaflet(cb){
+  if(window.L){cb();return;}
+  var css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  var s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=cb;document.head.appendChild(s);
 }
+ 
+function mkMap(elId, onClick){
+  initLeaflet(function(){
+    var el=document.getElementById(elId); if(!el)return null;
+    el.innerHTML='';
+    var m=L.map(el,{center:[20,0],zoom:2,zoomControl:true,attributionControl:false});
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19}).addTo(m);
+    if(onClick)m.on('click',function(e){onClick(e.latlng.lat,e.latlng.lng);});
+    return m;
+  });
+}
+ 
+function im(id){
+  // For game map
+  if(id==='msv'){
+    if(gameMap){gameMap.remove();gameMap=null;}gameMarkers=[];
+    initLeaflet(function(){
+      var el=document.getElementById('mc');if(!el)return;
+      el.innerHTML='';
+      gameMap=L.map(el,{center:[20,0],zoom:2,zoomControl:true,attributionControl:false});
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19}).addTo(gameMap);
+      gameMap.on('click',function(e){
+        if(!S.photo||S.done)return;
+        S.lat=e.latlng.lat;S.lng=e.latlng.lng;
+        gameMarkers.forEach(function(m){gameMap.removeLayer(m);});gameMarkers=[];
+        var mk=L.circleMarker([S.lat,S.lng],{radius:10,color:'#ff6b35',fillColor:'#ff6b35',fillOpacity:0.9,weight:3}).addTo(gameMap);
+        mk.bindTooltip('你',{permanent:true,direction:'right',className:'map-tip'}).openTooltip();
+        gameMarkers.push(mk);
+        document.getElementById('cbw').style.display='block';
+      });
+    });
+  }
+  // For result map
+  if(id==='rmsv'){
+    if(resultMap){resultMap.remove();resultMap=null;}resultMarkers=[];
+    initLeaflet(function(){
+      var el=document.getElementById('rmc');if(!el)return;
+      el.innerHTML='';
+      resultMap=L.map(el,{center:[20,0],zoom:2,zoomControl:false,attributionControl:false});
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19}).addTo(resultMap);
+    });
+  }
+  // For loc picker
+  if(id==='lpsv'){
+    if(locMap){locMap.remove();locMap=null;}locMarker=null;
+    initLeaflet(function(){
+      var el=document.getElementById('lpm');if(!el)return;
+      el.innerHTML='';
+      locMap=L.map(el,{center:[20,0],zoom:2,zoomControl:true,attributionControl:false});
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19}).addTo(locMap);
+      locMap.on('click',function(e){
+        S.lloc=e.latlng.lat;S.llng=e.latlng.lng;
+        if(locMarker)locMap.removeLayer(locMarker);
+        locMarker=L.circleMarker([S.lloc,S.llng],{radius:10,color:'#ff6b35',fillColor:'#ff6b35',fillOpacity:0.9,weight:3}).addTo(locMap);
+        document.getElementById('lcd').textContent=S.lloc.toFixed(3)+'°, '+S.llng.toFixed(3)+'°';
+        document.getElementById('lcb').disabled=false;
+      });
+    });
+  }
+}
+ 
+function pin(sid,la,lo,cl,lb){
+  initLeaflet(function(){
+    var map=(sid==='msv')?gameMap:(sid==='rmsv')?resultMap:null;
+    if(!map)return;
+    var mk=L.circleMarker([la,lo],{radius:10,color:cl,fillColor:cl,fillOpacity:0.9,weight:3}).addTo(map);
+    if(lb)mk.bindTooltip(lb,{permanent:true,direction:'right',className:'map-tip'}).openTooltip();
+    if(sid==='msv')gameMarkers.push(mk);
+    else if(sid==='rmsv')resultMarkers.push(mk);
+  });
+}
+ 
 function ln(sid,la1,lo1,la2,lo2,cl){
-  var sv=document.getElementById(sid);if(!sv)return;
-  var p1=ll2p(lo1,la1),p2=ll2p(lo2,la2);
-  var l=document.createElementNS("http://www.w3.org/2000/svg","line");
-  l.setAttribute("x1",p1.x);l.setAttribute("y1",p1.y);l.setAttribute("x2",p2.x);l.setAttribute("y2",p2.y);l.setAttribute("stroke",cl);l.setAttribute("stroke-width","1.5");l.setAttribute("stroke-dasharray","5,3");l.setAttribute("opacity","0.7");
-  sv.appendChild(l);
+  initLeaflet(function(){
+    var map=(sid==='rmsv')?resultMap:gameMap;
+    if(!map)return;
+    L.polyline([[la1,lo1],[la2,lo2]],{color:cl,weight:2,dashArray:'6,4',opacity:0.8}).addTo(map);
+  });
+}
+ 
+function fitResultMap(res,photo){
+  if(!resultMap||!photo)return;
+  setTimeout(function(){
+    var pts=[[photo.lat,photo.lng]];
+    res.forEach(function(r){if(!r.skipped&&r.lat)pts.push([r.lat,r.lng]);});
+    if(pts.length>1)resultMap.fitBounds(pts,{padding:[20,20]});
+    else resultMap.setView([photo.lat,photo.lng],4);
+    resultMap.invalidateSize();
+  },300);
 }
 function dst(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(z),Math.sqrt(1-z));}
 function fdst(k){if(k<10)return k.toFixed(1)+' km';if(k<1000)return Math.round(k)+' km';return (k/1000).toFixed(1)+'千km';}
@@ -302,8 +376,9 @@ function enRoom(){
   if(S.host){document.getElementById('hc').style.display='block';document.getElementById('stbtn').style.display='block';document.getElementById('wts').style.display='none';}
   var rl=S.ref.on('value',function(snap){
     var r=snap.val();if(!r)return;
-    updLobby(r);
+    if(document.getElementById('s1').classList.contains('on'))updLobby(r);
     if(r.status==='playing'&&document.getElementById('s1').classList.contains('on')){S.mode=r.gameMode;S.ts=r.targetScore;S.cur=r.currentRound||0;enGame(r);}
+    if(r.status==='playing'&&!document.getElementById('s1').classList.contains('on')&&r.currentRound!==S.cur){S.mode=r.gameMode;S.ts=r.targetScore;enGame(r);}
     if(r.status==='result'&&!document.getElementById('s3').classList.contains('on'))shResult(r);
     if(r.status==='final')shFinal(r);
   });
@@ -404,16 +479,26 @@ function wchG(){
   },65000);
 }
  
+function calcScore(distKm){
+  // Max 5000 pts at 0km, 0 pts at 5000km+
+  if(distKm<=0)return 5000;
+  if(distKm>=5000)return 0;
+  return Math.round(5000*Math.pow(1-distKm/5000,2));
+}
+ 
 async function calcR(room,round){
   if(!round||!round.photo)return;
   var ph=round.photo,gs=round.guesses||{},pl=room.players||{};
   var res=Object.entries(pl).map(function(e){var pid=e[0],p=e[1],g=gs[pid];
     if(!g||g.skipped||g.lat===null)return{pid:pid,name:p.name,color:p.color,distance:Infinity,skipped:true,score:0};
-    return{pid:pid,name:p.name,color:p.color,distance:dst(ph.lat,ph.lng,g.lat,g.lng),lat:g.lat,lng:g.lng,skipped:false,score:0};
+    var d=dst(ph.lat,ph.lng,g.lat,g.lng);
+    return{pid:pid,name:p.name,color:p.color,distance:d,lat:g.lat,lng:g.lng,skipped:false,score:calcScore(d)};
   });
   res.sort(function(a,b){return a.distance-b.distance;});
-  var w=res.find(function(r){return !r.skipped;});if(w)w.score=1;
-  var upd={};res.forEach(function(r){if(r.score>0)upd['players/'+r.pid+'/score']=(pl[r.pid]?pl[r.pid].score||0:0)+r.score;});
+  var upd={};
+  res.forEach(function(r){
+    if(r.score>0)upd['players/'+r.pid+'/score']=(pl[r.pid]?pl[r.pid].score||0:0)+r.score;
+  });
   await S.ref.update(Object.assign({},upd,{status:'result',lastResults:res,['rounds/'+S.cur+'/results']:res}));
 }
  
@@ -423,9 +508,16 @@ function shResult(room){
   var res=room.lastResults||[],rd=room.rounds&&room.rounds[S.cur];
   document.getElementById('rrn').textContent='第 '+S.cur+' 題';
   if(rd&&rd.photo){document.getElementById('rpim').src=rd.photo.url;document.getElementById('rlc').textContent=rd.photo.locationName||'';}
-  im('rmsv');if(rd&&rd.photo){pin('rmsv',rd.photo.lat,rd.photo.lng,'#ffd700','答案');}
-  res.forEach(function(r){if(!r.skipped&&r.lat&&rd&&rd.photo){pin('rmsv',r.lat,r.lng,r.color,r.name);ln('rmsv',r.lat,r.lng,rd.photo.lat,rd.photo.lng,r.color);}});
-  document.getElementById('rl').innerHTML=res.map(function(r,i){return '<div class="ri'+(i===0&&!r.skipped?' win':'')+'"><div class="rr'+(i===0?' g':'')+'">'+[,'🥇','🥈','🥉'][i+1]||i+1+'</div><div class="av" style="width:30px;height:30px;border-radius:50%;background:'+r.color+'22;color:'+r.color+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900">'+r.name[0]+'</div><div class="rpn"><div class="rpnn">'+r.name+(r.pid===S.id?' （你）':'')+'</div><div class="rpd">'+(r.skipped?'⏱ 時間到，已跳過':'距離：'+fdst(r.distance))+'</div></div><div class="rpt">'+(r.score>0?'+1':'')+'</div></div>';}).join('');
+  im('rmsv');
+  setTimeout(function(){
+    if(rd&&rd.photo){pin('rmsv',rd.photo.lat,rd.photo.lng,'#ffd700','答案');}
+    res.forEach(function(r){if(!r.skipped&&r.lat&&rd&&rd.photo){pin('rmsv',r.lat,r.lng,r.color,r.name);ln('rmsv',r.lat,r.lng,rd.photo.lat,rd.photo.lng,r.color);}});
+    if(rd&&rd.photo)fitResultMap(res,rd.photo);
+  },500);
+  document.getElementById('rl').innerHTML=res.map(function(r,i){
+    var medal=['🥇','🥈','🥉'][i]||(i+1);
+    return '<div class="ri'+(i===0&&!r.skipped?' win':'')+'"><div class="rr'+(i===0?' g':'')+'">'+medal+'</div><div class="av" style="width:30px;height:30px;border-radius:50%;background:'+r.color+'22;color:'+r.color+';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900">'+r.name[0]+'</div><div class="rpn"><div class="rpnn">'+r.name+(r.pid===S.id?' （你）':'')+'</div><div class="rpd">'+(r.skipped?'⏱ 時間到，已跳過':'📍 距離：'+fdst(r.distance))+'</div></div><div class="rpt">'+(r.skipped?'':'+'+r.score.toLocaleString())+'</div></div>';
+  }).join('');
   if(S.host){
     var mx=Math.max.apply(null,Object.values(room.players||{}).map(function(p){return p.score||0;}));
     document.getElementById('nxtb').style.display='block';document.getElementById('nxtw').style.display='none';
@@ -497,12 +589,8 @@ function aLoc(la,lo){
  
 // LOC PICKER
 function shLocPick(){
-  oov('ovlc');
-  setTimeout(function(){
-    var el=document.getElementById('lpm');el.innerHTML='<svg id="lpsv" width="100%" height="100%" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>';
-    im('lpsv');S.lloc=null;S.llng=null;
-    el.onclick=function(e){var rect=el.getBoundingClientRect(),pos=p2ll(e.clientX-rect.left,e.clientY-rect.top,rect.width,rect.height);S.lloc=pos.la;S.llng=pos.lo;im('lpsv');pin('lpsv',pos.la,pos.lo,'#ff6b35','');document.getElementById('lcd').textContent=pos.la.toFixed(3)+'°, '+pos.lo.toFixed(3)+'°';document.getElementById('lcb').disabled=false;};
-  },100);
+  oov('ovlc');S.lloc=null;S.llng=null;
+  setTimeout(function(){im('lpsv');},200);
 }
 function cfmloc(){if(S.lloc===null)return;cov('ovlc');upPhoto(S.data,S.lloc,S.llng,null);}
 function cncloc(){cov('ovlc');S.data=null;}
